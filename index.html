@@ -5,1660 +5,242 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Network Map | ONE ONLINE</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
-:root{
-  --bg:#0b1220;
-  --panel:#111c2e;
-  --panel2:#172338;
-  --text:#e8f0fc;
-  --muted:#91a2bb;
-  --line:#283950;
-  --primary:#168b68;
-}
+:root{--bg:#f3f6fb;--panel:#fff;--text:#172033;--muted:#718096;--line:#e2e8f0;--primary:#2563eb}
 *{box-sizing:border-box}
-
-html,body{
-  margin:0;
-  width:100%;
-  height:100%;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-
-body{overflow:hidden}
-
-button,input,select{font:inherit}
-button{cursor:pointer}
-
-/* PAGE */
-
-.map-page{
-  width:100%;
-  height:100%;
-  min-height:400px;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-}
-
-/* HEADER */
-
-.map-header{
-  min-height:72px;
-  background:var(--panel);
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:10px 16px;
-  gap:12px;
-  flex-wrap:wrap;
-  z-index:600;
-}
-
-.header-left{
-  display:flex;
-  align-items:center;
-  gap:20px;
-  flex-wrap:wrap;
-}
-
-.map-brand{
-  font-size:18px;
-  font-weight:800;
-  white-space:nowrap;
-}
-
-.map-brand span{color:#21bd91}
-
-/* COUNTS */
-
-.map-counts{
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-
-.count-item{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:8px 11px;
-  border-radius:8px;
-  background:var(--panel2);
-  border:1px solid var(--line);
-  min-width:90px;
-}
-
-.count-icon{
-  width:29px;
-  height:29px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border-radius:7px;
-  font-size:15px;
-}
-
-.count-item small{
-  display:block;
-  font-size:10px;
-  color:var(--muted);
-}
-
-.count-item strong{
-  display:block;
-  font-size:17px;
-  margin-top:2px;
-}
-
-.count-pole .count-icon{
-  background:#2563eb30;
-  color:#60a5fa;
-}
-
-.count-customer .count-icon{
-  background:#16a36a30;
-  color:#34d399;
-}
-
-.count-box .count-icon{
-  background:#db8b2030;
-  color:#fbbf24;
-}
-
-/* BUTTONS */
-
-.header-actions{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  flex-wrap:wrap;
-}
-
-.btn{
-  border:0;
-  border-radius:8px;
-  padding:10px 13px;
-  background:#168b68;
-  color:white;
-  font-weight:600;
-  font-size:12px;
-  white-space:nowrap;
-}
-
-.btn.blue{background:#2879d4}
-.btn.orange{background:#b87919}
-.btn.secondary{background:#293b53}
-.btn.danger{background:#bd3942}
-.btn:hover{filter:brightness(1.12)}
-
-.btn.small{
-  padding:8px 10px;
-  font-size:12px;
-}
-
-/* MAP */
-
-.map-area{
-  flex:1;
-  min-height:0;
-  position:relative;
-  width:100%;
-  background:#dce6e9;
-}
-
-#map{
-  width:100%;
-  height:100%;
-  background:#dce6e9;
-}
-
-/* MAP HINT */
-
-.map-hint{
-  position:absolute;
-  z-index:500;
-  bottom:20px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#111c2ef2;
-  color:white;
-  border-radius:9px;
-  padding:11px 16px;
-  font-size:12px;
-  display:none;
-  text-align:center;
-  max-width:90%;
-}
-
-/* MARKERS */
-
-.marker{
-  width:35px;
-  height:35px;
-  border-radius:50%;
-  border:3px solid white;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:white;
-  font-size:17px;
-  box-shadow:0 2px 8px #0007;
-}
-
-.pole-marker{background:#2563eb}
-.customer-marker{background:#16a36a}
-.box-marker{background:#db8b20}
-
-/* MODALS */
-
-.modal{
-  display:none;
-  position:fixed;
-  z-index:3000;
-  inset:0;
-  background:#000b;
-  align-items:center;
-  justify-content:center;
-  padding:15px;
-}
-
-.modal.show{display:flex}
-
-.modal-content{
-  width:100%;
-  max-width:490px;
-  max-height:90%;
-  overflow-y:auto;
-  background:#111c2e;
-  border:1px solid #35465e;
-  border-radius:15px;
-  padding:20px;
-  box-shadow:0 20px 60px #0008;
-}
-
-.modal-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-bottom:18px;
-}
-
-.modal-head h3{
-  margin:0;
-  font-size:19px;
-}
-
-.close{
-  border:0;
-  background:#293950;
-  color:white;
-  width:32px;
-  height:32px;
-  border-radius:8px;
-}
-
-.form-group{margin-bottom:13px}
-
-.form-group label{
-  display:block;
-  font-size:12px;
-  color:#b5c5d9;
-  margin-bottom:6px;
-}
-
-.form-group input,
-.form-group select{
-  width:100%;
-  padding:11px;
-  background:#1c2b41;
-  color:white;
-  border:1px solid #3a4b62;
-  border-radius:8px;
-  outline:none;
-}
-
-.form-group input:focus,
-.form-group select:focus{
-  border-color:#1cba8a;
-}
-
-.form-group select option{
-  background:#1c2b41;
-  color:white;
-}
-
-.form-row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-
-.form-actions{
-  display:flex;
-  gap:8px;
-  margin-top:18px;
-}
-
-.form-actions button{flex:1}
-
-.info-line{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:12px;
-  padding:10px 0;
-  border-bottom:1px solid var(--line);
-  font-size:13px;
-}
-
-.info-line span{color:var(--muted)}
-
-.info-line strong{
-  text-align:right;
-  overflow-wrap:anywhere;
-}
-
-.info-actions{
-  display:flex;
-  gap:8px;
-  margin-top:16px;
-  flex-wrap:wrap;
-}
-
-.info-actions button{flex:1}
-
-.menu-option{
-  width:100%;
-  margin-bottom:10px;
-  padding:14px;
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:#1c2b41;
-  color:white;
-  text-align:left;
-  font-weight:700;
-}
-
-.menu-option:hover{border-color:#168b68}
-
-.menu-option small{
-  display:block;
-  color:#9eb0c6;
-  margin-top:5px;
-  font-weight:400;
-}
-
-.section-label{
-  font-size:11px;
-  font-weight:700;
-  color:#91a2bb;
-  letter-spacing:1px;
-  margin:17px 0 7px;
-}
-
-.empty{
-  color:var(--muted);
-  font-size:12px;
-  padding:10px 0;
-}
-
-/* MOBILE */
-
-@media(max-width:950px){
-
-  .map-header{
-    align-items:flex-start;
-  }
-
-  .header-left{
-    gap:10px;
-  }
-
-}
-
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:13px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:800}.sub{font-size:11px;color:var(--muted);margin-top:4px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:8px 13px;min-width:85px}
+.stat b{display:block;font-size:18px}.stat small{color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:10px 13px;font-weight:700;cursor:pointer;background:#e9eef7;color:#26344b}
+button.primary{background:#2563eb;color:#fff}
+button.green{background:#0f9d70;color:#fff}
+button.red{background:#fee2e2;color:#b91c1c}
+button:disabled{opacity:.45;cursor:not-allowed}
+#map{height:calc(100vh - 128px);min-height:430px;width:100%;z-index:1}
+.hint{position:absolute;z-index:500;bottom:18px;left:50%;transform:translateX(-50%);background:#172033;color:white;padding:9px 14px;border-radius:9px;font-size:12px;box-shadow:0 3px 15px #0002;max-width:90%;text-align:center}
+.marker{width:36px;height:36px;border:3px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 9px #0005}
+.modalback{display:none;position:fixed;inset:0;background:#0b1428aa;z-index:2000;align-items:center;justify-content:center;padding:15px}
+.modalback.show{display:flex}
+.modal{background:#fff;width:min(480px,100%);max-height:90vh;overflow:auto;border-radius:15px;padding:19px;box-shadow:0 15px 50px #0004}
+.modal h3{margin:0 0 15px;font-size:18px}
+.field{margin:11px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#475569}
+.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white;color:#172033}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.infoLine{padding:9px 0;border-bottom:1px solid #edf0f5;font-size:13px}
+.infoLine span{color:#64748b;display:inline-block;min-width:115px}
+.infoActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}
+.leaflet-popup-content{font-family:Arial}
 @media(max-width:650px){
-
-  .map-header{
-    padding:9px;
-    gap:9px;
-  }
-
-  .header-left{
-    width:100%;
-    justify-content:space-between;
-  }
-
-  .map-brand{
-    font-size:15px;
-  }
-
-  .map-counts{
-    gap:5px;
-  }
-
-  .count-item{
-    min-width:0;
-    padding:6px;
-    gap:5px;
-  }
-
-  .count-icon{
-    width:24px;
-    height:24px;
-    font-size:12px;
-  }
-
-  .count-item small{font-size:9px}
-  .count-item strong{font-size:14px}
-
-  .header-actions{
-    width:100%;
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:5px;
-  }
-
-  .header-actions .btn{
-    padding:9px 4px;
-    font-size:10px;
-    white-space:normal;
-  }
-
-  .form-row{
-    grid-template-columns:1fr;
-  }
-
-  .modal-content{
-    padding:16px;
-  }
+ .top{align-items:flex-start}.stats{width:100%}.stat{flex:1;min-width:70px}
+ .actions{width:100%}.actions button{flex:1;font-size:12px;padding:9px 7px}
+ #map{height:calc(100vh - 205px);min-height:400px}
+ .grid{grid-template-columns:1fr}
 }
 </style>
 </head>
-
 <body>
+<header class="top">
+ <div>
+  <div class="brand">🗺️ ONE ONLINE | NETWORK MAP</div>
+  <div class="sub">Demo Mode · Map data is saved in this browser</div>
+ </div>
+ <div class="stats" id="stats"></div>
+ <div class="actions" id="addButtons"></div>
+</header>
+<div id="map"></div>
+<div class="hint" id="hint">Map ready · Select an item to view its information</div>
 
-<div class="map-page">
-
-  <!-- HEADER -->
-  <header class="map-header">
-
-    <div class="header-left">
-
-      <div class="map-brand">
-        <span>ONE</span> ONLINE | NETWORK MAP
-      </div>
-
-      <!-- TOTAL COUNTS -->
-      <div class="map-counts">
-
-        <div class="count-item count-pole">
-          <div class="count-icon">⚡</div>
-          <div>
-            <small>POLES</small>
-            <strong id="poleCount">0</strong>
-          </div>
-        </div>
-
-        <div class="count-item count-customer">
-          <div class="count-icon">👤</div>
-          <div>
-            <small>CUSTOMERS</small>
-            <strong id="customerCount">0</strong>
-          </div>
-        </div>
-
-        <div class="count-item count-box">
-          <div class="count-icon">▣</div>
-          <div>
-            <small>SUB BOX</small>
-            <strong id="boxCount">0</strong>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- ALL ACTION BUTTONS IN HEADER -->
-    <div class="header-actions">
-
-      <button class="btn secondary" onclick="resetView()">
-        ↗ Reset Map
-      </button>
-
-      <button class="btn" onclick="startAddPole()">
-        + Pole
-      </button>
-
-      <button class="btn blue" onclick="startAddCustomer()">
-        + Customer
-      </button>
-
-      <button class="btn orange" onclick="startAddBox()">
-        + Sub Box
-      </button>
-
-    </div>
-
-  </header>
-
-  <!-- CLEAN MAP -->
-  <main class="map-area">
-
-    <div id="map"></div>
-
-    <div class="map-hint" id="mapHint"></div>
-
-  </main>
-
-</div>
-
-<!-- POLE MODAL -->
-
-<div class="modal" id="poleModal">
- <div class="modal-content">
-
-  <div class="modal-head">
-   <h3 id="poleModalTitle">Add New Pole</h3>
-   <button class="close" onclick="closeModal('poleModal')">✕</button>
-  </div>
-
-  <form id="poleForm">
-
-   <input type="hidden" id="poleId">
-
-   <div class="form-group">
-    <label>Pole Name / Number</label>
-    <input id="poleName" required placeholder="Example: POLE-001">
+<div class="modalback" id="formModal">
+ <div class="modal">
+  <h3 id="formTitle">Add Item</h3>
+  <form id="entityForm">
+   <input type="hidden" id="entityId">
+   <input type="hidden" id="entityType">
+   <div id="dynamicFields"></div>
+   <div class="modalfoot">
+    <button type="button" onclick="closeModal('formModal')">Cancel</button>
+    <button class="primary" type="submit">Save Item</button>
    </div>
-
-   <div class="form-group">
-    <label>Pole Address</label>
-    <input id="poleAddress" placeholder="Pole Address">
-   </div>
-
-   <div class="form-row">
-    <div class="form-group">
-     <label>Latitude</label>
-     <input id="poleLat" type="number" step="any" required>
-    </div>
-
-    <div class="form-group">
-     <label>Longitude</label>
-     <input id="poleLng" type="number" step="any" required>
-    </div>
-   </div>
-
-   <div class="form-actions">
-    <button type="button" class="btn secondary" onclick="closeModal('poleModal')">Cancel</button>
-    <button class="btn">Save Pole</button>
-   </div>
-
   </form>
-
  </div>
 </div>
 
-<!-- CUSTOMER MODAL -->
-
-<div class="modal" id="customerModal">
- <div class="modal-content">
-
-  <div class="modal-head">
-   <h3 id="customerModalTitle">Add Customer</h3>
-   <button class="close" onclick="closeModal('customerModal')">✕</button>
-  </div>
-
-  <form id="customerForm">
-
-   <input type="hidden" id="customerId">
-
-   <div class="form-group">
-    <label>Customer Name</label>
-    <input id="customerName" required placeholder="Customer Name">
-   </div>
-
-   <div class="form-row">
-    <div class="form-group">
-     <label>Customer IP</label>
-     <input id="customerIP" placeholder="192.168.1.10">
-    </div>
-
-    <div class="form-group">
-     <label>Connection Type</label>
-     <select id="customerType">
-      <option value="Fiber">Fiber</option>
-      <option value="UTP Cable">UTP Cable</option>
-      <option value="Wireless">Wireless</option>
-     </select>
-    </div>
-   </div>
-
-   <div class="form-group">
-    <label>Customer Address</label>
-    <input id="customerAddress" placeholder="Customer Address">
-   </div>
-
-   <div class="form-group">
-    <label>Connect Through</label>
-    <select id="customerSourceType" onchange="updateCustomerSourceOptions()">
-     <option value="pole">Pole</option>
-     <option value="box">Sub Box</option>
-    </select>
-   </div>
-
-   <div class="form-group">
-    <label>Connected Pole / Sub Box</label>
-    <select id="customerSource" required></select>
-   </div>
-
-   <div class="form-row">
-    <div class="form-group">
-     <label>Latitude</label>
-     <input id="customerLat" type="number" step="any" required>
-    </div>
-
-    <div class="form-group">
-     <label>Longitude</label>
-     <input id="customerLng" type="number" step="any" required>
-    </div>
-   </div>
-
-   <div class="form-actions">
-    <button type="button" class="btn secondary" onclick="closeModal('customerModal')">Cancel</button>
-    <button class="btn">Save Customer</button>
-   </div>
-
-  </form>
-
- </div>
-</div>
-
-<!-- SUB BOX MODAL -->
-
-<div class="modal" id="boxModal">
- <div class="modal-content">
-
-  <div class="modal-head">
-   <h3 id="boxModalTitle">Add Sub Box</h3>
-   <button class="close" onclick="closeModal('boxModal')">✕</button>
-  </div>
-
-  <form id="boxForm">
-
-   <input type="hidden" id="boxId">
-
-   <div class="form-group">
-    <label>Box Name</label>
-    <input id="boxName" required placeholder="Example: BOX-001">
-   </div>
-
-   <div class="form-row">
-    <div class="form-group">
-     <label>Fiber Name</label>
-     <input id="fiberName" placeholder="Fiber Name">
-    </div>
-
-    <div class="form-group">
-     <label>Fiber Code</label>
-     <input id="fiberCode" placeholder="Fiber Code">
-    </div>
-   </div>
-
-   <div class="form-group">
-    <label>Fiber Meter</label>
-    <input id="fiberMeter" type="number" min="0" placeholder="Fiber Meter">
-   </div>
-
-   <div class="form-group">
-    <label>Connected Pole</label>
-    <select id="boxPole" required></select>
-   </div>
-
-   <div class="form-row">
-    <div class="form-group">
-     <label>Latitude</label>
-     <input id="boxLat" type="number" step="any" required>
-    </div>
-
-    <div class="form-group">
-     <label>Longitude</label>
-     <input id="boxLng" type="number" step="any" required>
-    </div>
-   </div>
-
-   <div class="form-actions">
-    <button type="button" class="btn secondary" onclick="closeModal('boxModal')">Cancel</button>
-    <button class="btn">Save Sub Box</button>
-   </div>
-
-  </form>
-
- </div>
-</div>
-
-<!-- INFORMATION MODAL -->
-
-<div class="modal" id="infoModal">
- <div class="modal-content">
-
-  <div class="modal-head">
-   <h3 id="infoTitle">Information</h3>
-   <button class="close" onclick="closeModal('infoModal')">✕</button>
-  </div>
-
-  <div id="infoContent"></div>
-  <div class="info-actions" id="infoActions"></div>
-
- </div>
-</div>
-
-<!-- ADD MENU -->
-
-<div class="modal" id="addMenu">
- <div class="modal-content" style="max-width:350px">
-
-  <div class="modal-head">
-   <h3>Add to Pole</h3>
-   <button class="close" onclick="closeModal('addMenu')">✕</button>
-  </div>
-
-  <button class="menu-option" onclick="openCustomerFromPole()">
-   👤 Add Customer
-   <small>Connect a customer to this pole</small>
-  </button>
-
-  <button class="menu-option" onclick="openBoxFromPole()">
-   📦 Add Sub Box
-   <small>Create a new fiber distribution box</small>
-  </button>
-
+<div class="modalback" id="infoModal">
+ <div class="modal">
+  <h3 id="infoTitle">Item Details</h3>
+  <div id="infoBody"></div>
+  <div class="infoActions" id="infoActions"></div>
+  <div class="modalfoot"><button onclick="closeModal('infoModal')">Close</button></div>
  </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
+const ITEMS_KEY='one_online_map_items_v1';
+const DATA_KEY='one_online_map_data_v1';
+const DEFAULT_ITEMS=[
+ {id:'pole',name:'Pole',icon:'📡',color:'#16a34a',enabled:true},
+ {id:'customer',name:'Customer',icon:'👤',color:'#2563eb',enabled:true},
+ {id:'subbox',name:'Sub Box',icon:'📦',color:'#d97706',enabled:true}
+];
+let itemTypes=[],entities=[],markers={},lines=[],activeType=null,placing=false,editId=null,selectedId=null;
 
-/* ====================================
-   ONE ONLINE NETWORK MAP DEMO
-==================================== */
-
-const STORAGE_KEY="one_online_network_map_demo_v2";
-
-let data={
-  poles:[],
-  customers:[],
-  boxes:[]
-};
-
-let map;
-let markers={};
-let connectionLines=[];
-let activePoleId=null;
-let selectedInfo=null;
-let addMode=null;
-
-/* HELPERS */
-
-function uid(){
-  return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function read(key,fallback){try{const x=localStorage.getItem(key);return x?JSON.parse(x):fallback}catch(e){return fallback}}
+function saveAll(){localStorage.setItem(DATA_KEY,JSON.stringify(entities))}
+function loadTypes(){
+ itemTypes=read(ITEMS_KEY,null);
+ if(!Array.isArray(itemTypes)||!itemTypes.length){itemTypes=DEFAULT_ITEMS;localStorage.setItem(ITEMS_KEY,JSON.stringify(itemTypes))}
 }
-
-function esc(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
+function seedDemo(){
+ let d=read(DATA_KEY,null);
+ if(Array.isArray(d)){entities=d;return}
+ entities=[
+  {id:'p1',typeId:'pole',name:'Pole 01',lat:22.3569,lng:91.7832,fields:{address:'Demo Road, Chattogram'}},
+  {id:'p2',typeId:'pole',name:'Pole 02',lat:22.3590,lng:91.7870,fields:{address:'Demo Area'}},
+  {id:'b1',typeId:'subbox',name:'Sub Box 01',lat:22.3579,lng:91.7852,sourceId:'p1',fields:{fiberName:'Main Fiber',fiberCode:'F-001',fiberMeter:'120m'}},
+  {id:'c1',typeId:'customer',name:'Demo Customer',lat:22.3572,lng:91.7842,sourceId:'b1',fields:{ip:'192.168.1.10',address:'Demo Address',connectionType:'Fiber'}}
+ ];
+ saveAll();
 }
-
-function saveData(){
-
-  try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-  }catch(e){
-    alert("Data Save করা যায়নি। Browser Storage চেক করুন।");
-  }
-
-  renderAll();
-}
-
-function loadData(){
-
-  try{
-    const saved=localStorage.getItem(STORAGE_KEY);
-
-    if(saved){
-      const parsed=JSON.parse(saved);
-
-      if(Array.isArray(parsed.poles)&&
-         Array.isArray(parsed.customers)&&
-         Array.isArray(parsed.boxes)){
-        data=parsed;
-      }
-    }
-
-  }catch(e){
-    console.error(e);
-  }
-}
-
-function getEntity(type,id){
-
-  if(type==="pole")return data.poles.find(x=>x.id===id);
-  if(type==="customer")return data.customers.find(x=>x.id===id);
-  if(type==="box")return data.boxes.find(x=>x.id===id);
-}
-
-/* MAP */
-
-map=L.map("map").setView([22.3569,91.7832],13);
-
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  maxZoom:20,
-  attribution:"&copy; OpenStreetMap contributors"
-}).addTo(map);
-
-function markerIcon(type){
-
-  let cls="pole-marker";
-  let icon="⚡";
-
-  if(type==="customer"){
-    cls="customer-marker";
-    icon="👤";
-  }
-
-  if(type==="box"){
-    cls="box-marker";
-    icon="▣";
-  }
-
-  return L.divIcon({
-    className:"",
-    html:`<div class="marker ${cls}">${icon}</div>`,
-    iconSize:[35,35],
-    iconAnchor:[17,17]
-  });
-}
-
-/* MARKERS */
-
-function clearMapObjects(){
-
-  Object.values(markers).forEach(m=>map.removeLayer(m));
-  markers={};
-
-  connectionLines.forEach(l=>map.removeLayer(l));
-  connectionLines=[];
-}
-
-function addMarker(type,item){
-
-  const marker=L.marker([Number(item.lat),Number(item.lng)],{
-    draggable:true,
-    icon:markerIcon(type)
-  }).addTo(map);
-
-  marker.on("click",()=>{
-    if(addMode)return;
-    showInfo(type,item.id);
-  });
-
-  marker.on("dragend",e=>{
-
-    const pos=e.target.getLatLng();
-    const entity=getEntity(type,item.id);
-
-    if(!entity)return;
-
-    entity.lat=pos.lat;
-    entity.lng=pos.lng;
-
-    saveData();
-  });
-
-  markers[type+"_"+item.id]=marker;
-}
-
-/* CONNECTIONS */
-
-function connectionColor(type){
-
-  if(type==="UTP Cable")return "#e59a27";
-  if(type==="Wireless")return "#a855f7";
-
-  return "#16a36a";
-}
-
-function renderConnections(){
-
-  data.boxes.forEach(b=>{
-
-    const pole=getEntity("pole",b.poleId);
-    if(!pole)return;
-
-    const line=L.polyline([
-      [pole.lat,pole.lng],
-      [b.lat,b.lng]
-    ],{
-      color:"#16a36a",
-      weight:3,
-      opacity:.9
-    }).addTo(map);
-
-    connectionLines.push(line);
-  });
-
-  data.customers.forEach(c=>{
-
-    let source=null;
-
-    if(c.sourceType==="box"){
-      source=getEntity("box",c.sourceId);
-    }else{
-      source=getEntity("pole",c.sourceId);
-    }
-
-    if(!source)return;
-
-    const line=L.polyline([
-      [source.lat,source.lng],
-      [c.lat,c.lng]
-    ],{
-      color:connectionColor(c.type),
-      weight:2.5,
-      opacity:.9,
-      dashArray:c.type==="Wireless"?"7,7":null
-    }).addTo(map);
-
-    connectionLines.push(line);
-  });
-}
-
-/* RENDER */
-
-function renderAll(){
-
-  if(!map)return;
-
-  clearMapObjects();
-
-  data.poles.forEach(p=>addMarker("pole",p));
-  data.boxes.forEach(b=>addMarker("box",b));
-  data.customers.forEach(c=>addMarker("customer",c));
-
-  renderConnections();
-  updateStats();
-}
-
-/* MAP CLICK */
-
-map.on("click",e=>{
-
-  if(!addMode)return;
-
-  const pos=e.latlng;
-
-  if(addMode==="pole"){
-
-    resetPoleForm();
-
-    document.getElementById("poleLat").value=pos.lat.toFixed(7);
-    document.getElementById("poleLng").value=pos.lng.toFixed(7);
-
-    openModal("poleModal");
-  }
-
-  if(addMode==="customer"){
-
-    resetCustomerForm();
-
-    document.getElementById("customerLat").value=pos.lat.toFixed(7);
-    document.getElementById("customerLng").value=pos.lng.toFixed(7);
-
-    openModal("customerModal");
-  }
-
-  if(addMode==="box"){
-
-    resetBoxForm();
-
-    document.getElementById("boxLat").value=pos.lat.toFixed(7);
-    document.getElementById("boxLng").value=pos.lng.toFixed(7);
-
-    openModal("boxModal");
-  }
-
-  cancelAddMode();
-});
-
-/* ADD MODES */
-
-function startAddPole(){
-
-  addMode="pole";
-  showHint("Pole বসানোর জন্য Map-এর যেকোনো জায়গায় ক্লিক করুন");
-}
-
-function startAddCustomer(){
-
-  if(!data.poles.length){
-    alert("প্রথমে একটি Pole Add করুন।");
-    return;
-  }
-
-  addMode="customer";
-  showHint("Customer Location নির্বাচন করতে Map-এ ক্লিক করুন");
-}
-
-function startAddBox(){
-
-  if(!data.poles.length){
-    alert("প্রথমে একটি Pole Add করুন।");
-    return;
-  }
-
-  addMode="box";
-  showHint("Sub Box Location নির্বাচন করতে Map-এ ক্লিক করুন");
-}
-
-function showHint(msg){
-
-  const h=document.getElementById("mapHint");
-
-  h.textContent=msg;
-  h.style.display="block";
-}
-
-function cancelAddMode(){
-
-  addMode=null;
-  document.getElementById("mapHint").style.display="none";
-}
-
-/* MODAL */
-
-function openModal(id){
-  document.getElementById(id).classList.add("show");
-}
-
-function closeModal(id){
-
-  document.getElementById(id).classList.remove("show");
-
-  if(["poleModal","customerModal","boxModal"].includes(id)){
-    cancelAddMode();
-  }
-}
-
-document.querySelectorAll(".modal").forEach(modal=>{
-
-  modal.addEventListener("click",e=>{
-
-    if(e.target===modal){
-      closeModal(modal.id);
-    }
-
-  });
-});
-
-/* POLE */
-
-function resetPoleForm(){
-
-  document.getElementById("poleForm").reset();
-  document.getElementById("poleId").value="";
-
-  document.getElementById("poleModalTitle").textContent="Add New Pole";
-}
-
-document.getElementById("poleForm").addEventListener("submit",e=>{
-
-  e.preventDefault();
-
-  const id=document.getElementById("poleId").value;
-  const old=getEntity("pole",id);
-
-  const item={
-    id:id||uid(),
-    name:document.getElementById("poleName").value.trim(),
-    address:document.getElementById("poleAddress").value.trim(),
-    lat:Number(document.getElementById("poleLat").value),
-    lng:Number(document.getElementById("poleLng").value)
-  };
-
-  if(old)Object.assign(old,item);
-  else data.poles.push(item);
-
-  closeModal("poleModal");
-  resetPoleForm();
-  saveData();
-});
-
-function editPole(id){
-
-  const p=getEntity("pole",id);
-  if(!p)return;
-
-  document.getElementById("poleId").value=p.id;
-  document.getElementById("poleName").value=p.name;
-  document.getElementById("poleAddress").value=p.address||"";
-  document.getElementById("poleLat").value=p.lat;
-  document.getElementById("poleLng").value=p.lng;
-
-  document.getElementById("poleModalTitle").textContent="Edit Pole";
-
-  closeModal("infoModal");
-  openModal("poleModal");
-}
-
-/* CUSTOMER */
-
-function updateCustomerSourceOptions(){
-
-  const type=document.getElementById("customerSourceType").value;
-  const select=document.getElementById("customerSource");
-
-  select.innerHTML="";
-
-  if(type==="pole"){
-
-    data.poles.forEach(p=>{
-      select.innerHTML+=`<option value="${esc(p.id)}">${esc(p.name)}</option>`;
-    });
-
-  }else{
-
-    data.boxes.forEach(b=>{
-      select.innerHTML+=`<option value="${esc(b.id)}">${esc(b.name)}</option>`;
-    });
-
-  }
-}
-
-function resetCustomerForm(){
-
-  document.getElementById("customerForm").reset();
-  document.getElementById("customerId").value="";
-
-  document.getElementById("customerModalTitle").textContent="Add Customer";
-
-  document.getElementById("customerSourceType").value="pole";
-
-  updateCustomerSourceOptions();
-
-  if(activePoleId){
-    document.getElementById("customerSource").value=activePoleId;
-  }
-}
-
-document.getElementById("customerForm").addEventListener("submit",e=>{
-
-  e.preventDefault();
-
-  const id=document.getElementById("customerId").value;
-  const old=getEntity("customer",id);
-
-  const sourceType=document.getElementById("customerSourceType").value;
-  const sourceId=document.getElementById("customerSource").value;
-
-  if(!sourceId||!getEntity(sourceType,sourceId)){
-    alert("একটি সঠিক Pole অথবা Sub Box নির্বাচন করুন।");
-    return;
-  }
-
-  const poleId=sourceType==="pole"
-    ?sourceId
-    :getEntity("box",sourceId).poleId;
-
-  const item={
-    id:id||uid(),
-    name:document.getElementById("customerName").value.trim(),
-    ip:document.getElementById("customerIP").value.trim(),
-    address:document.getElementById("customerAddress").value.trim(),
-    type:document.getElementById("customerType").value,
-    sourceType:sourceType,
-    sourceId:sourceId,
-    poleId:poleId,
-    lat:Number(document.getElementById("customerLat").value),
-    lng:Number(document.getElementById("customerLng").value)
-  };
-
-  if(old)Object.assign(old,item);
-  else data.customers.push(item);
-
-  closeModal("customerModal");
-  resetCustomerForm();
-  saveData();
-});
-
-function editCustomer(id){
-
-  const c=getEntity("customer",id);
-  if(!c)return;
-
-  document.getElementById("customerId").value=c.id;
-  document.getElementById("customerName").value=c.name;
-  document.getElementById("customerIP").value=c.ip||"";
-  document.getElementById("customerAddress").value=c.address||"";
-  document.getElementById("customerType").value=c.type||"Fiber";
-
-  document.getElementById("customerSourceType").value=c.sourceType||"pole";
-
-  updateCustomerSourceOptions();
-
-  document.getElementById("customerSource").value=c.sourceId||c.poleId;
-
-  document.getElementById("customerLat").value=c.lat;
-  document.getElementById("customerLng").value=c.lng;
-
-  document.getElementById("customerModalTitle").textContent="Edit Customer";
-
-  closeModal("infoModal");
-  openModal("customerModal");
-}
-
-/* SUB BOX */
-
-function updateBoxPoleOptions(){
-
-  const select=document.getElementById("boxPole");
-
-  select.innerHTML="";
-
-  data.poles.forEach(p=>{
-    select.innerHTML+=`<option value="${esc(p.id)}">${esc(p.name)}</option>`;
-  });
-}
-
-function resetBoxForm(){
-
-  document.getElementById("boxForm").reset();
-  document.getElementById("boxId").value="";
-
-  document.getElementById("boxModalTitle").textContent="Add Sub Box";
-
-  updateBoxPoleOptions();
-
-  if(activePoleId){
-    document.getElementById("boxPole").value=activePoleId;
-  }
-}
-
-document.getElementById("boxForm").addEventListener("submit",e=>{
-
-  e.preventDefault();
-
-  const id=document.getElementById("boxId").value;
-  const old=getEntity("box",id);
-
-  const poleId=document.getElementById("boxPole").value;
-
-  if(!poleId||!getEntity("pole",poleId)){
-    alert("একটি Pole নির্বাচন করুন।");
-    return;
-  }
-
-  const item={
-    id:id||uid(),
-    name:document.getElementById("boxName").value.trim(),
-    fiberName:document.getElementById("fiberName").value.trim(),
-    fiberCode:document.getElementById("fiberCode").value.trim(),
-    fiberMeter:document.getElementById("fiberMeter").value,
-    poleId:poleId,
-    lat:Number(document.getElementById("boxLat").value),
-    lng:Number(document.getElementById("boxLng").value)
-  };
-
-  if(old)Object.assign(old,item);
-  else data.boxes.push(item);
-
-  closeModal("boxModal");
-  resetBoxForm();
-  saveData();
-});
-
-function editBox(id){
-
-  const b=getEntity("box",id);
-  if(!b)return;
-
-  document.getElementById("boxId").value=b.id;
-  document.getElementById("boxName").value=b.name;
-  document.getElementById("fiberName").value=b.fiberName||"";
-  document.getElementById("fiberCode").value=b.fiberCode||"";
-  document.getElementById("fiberMeter").value=b.fiberMeter||"";
-
-  updateBoxPoleOptions();
-
-  document.getElementById("boxPole").value=b.poleId;
-  document.getElementById("boxLat").value=b.lat;
-  document.getElementById("boxLng").value=b.lng;
-
-  document.getElementById("boxModalTitle").textContent="Edit Sub Box";
-
-  closeModal("infoModal");
-  openModal("boxModal");
-}
-
-/* POLE ADD MENU */
-
-function showAddMenu(id){
-
-  activePoleId=id;
-
-  closeModal("infoModal");
-  openModal("addMenu");
-}
-
-function openCustomerFromPole(){
-
-  closeModal("addMenu");
-
-  resetCustomerForm();
-
-  document.getElementById("customerSourceType").value="pole";
-
-  updateCustomerSourceOptions();
-
-  document.getElementById("customerSource").value=activePoleId;
-
-  openModal("customerModal");
-}
-
-function openBoxFromPole(){
-
-  closeModal("addMenu");
-
-  resetBoxForm();
-
-  document.getElementById("boxPole").value=activePoleId;
-
-  openModal("boxModal");
-}
-
-/* ADD CUSTOMER FROM BOX */
-
-function addCustomerToBox(id){
-
-  const box=getEntity("box",id);
-  if(!box)return;
-
-  closeModal("infoModal");
-
-  activePoleId=box.poleId;
-
-  resetCustomerForm();
-
-  document.getElementById("customerSourceType").value="box";
-
-  updateCustomerSourceOptions();
-
-  document.getElementById("customerSource").value=id;
-
-  document.getElementById("customerModalTitle").textContent="Add Customer to Sub Box";
-
-  openModal("customerModal");
-}
-
-/* INFORMATION */
-
-function infoRow(label,value){
-
-  return `
-    <div class="info-line">
-      <span>${esc(label)}</span>
-      <strong>${esc(value)}</strong>
-    </div>
-  `;
-}
-
-function showInfo(type,id){
-
-  const item=getEntity(type,id);
-  if(!item)return;
-
-  selectedInfo={type,id};
-
-  let html="";
-  let actions="";
-
-  if(type==="pole"){
-
-    const customers=data.customers.filter(c=>c.poleId===id);
-    const boxes=data.boxes.filter(b=>b.poleId===id);
-
-    document.getElementById("infoTitle").textContent="Pole Information";
-
-    html=`
-      ${infoRow("Pole Name",item.name)}
-      ${infoRow("Pole Address",item.address||"-")}
-      ${infoRow("Latitude",item.lat)}
-      ${infoRow("Longitude",item.lng)}
-      ${infoRow("Total Customer",customers.length)}
-      ${infoRow("Total Sub Box",boxes.length)}
-
-      <div class="section-label">CONNECTED CUSTOMERS</div>
-
-      ${customers.map(c=>`
-        <div class="info-line">
-          <strong>${esc(c.name)}</strong>
-          <span>${esc(c.ip||"-")}</span>
-        </div>
-      `).join("")||'<div class="empty">No Customer Connected</div>'}
-
-      <div class="section-label">CONNECTED SUB BOXES</div>
-
-      ${boxes.map(b=>`
-        <div class="info-line">
-          <strong>${esc(b.name)}</strong>
-          <span>${esc(b.fiberCode||"-")}</span>
-        </div>
-      `).join("")||'<div class="empty">No Sub Box Connected</div>'}
-    `;
-
-    actions=`
-      <button class="btn" onclick="showAddMenu('${id}')">+ Add</button>
-      <button class="btn blue" onclick="editPole('${id}')">Edit Pole</button>
-      <button class="btn danger" onclick="deleteEntity('pole','${id}')">Delete</button>
-    `;
-  }
-
-  if(type==="customer"){
-
-    const source=getEntity(item.sourceType||"pole",item.sourceId||item.poleId);
-
-    document.getElementById("infoTitle").textContent="Customer Information";
-
-    html=`
-      ${infoRow("Customer Name",item.name)}
-      ${infoRow("Customer IP",item.ip||"-")}
-      ${infoRow("Customer Address",item.address||"-")}
-      ${infoRow("Connection Type",item.type)}
-      ${infoRow("Connected Through",item.sourceType==="box"?"Sub Box":"Pole")}
-      ${infoRow("Connected Device",source?source.name:"-")}
-      ${infoRow("Latitude",item.lat)}
-      ${infoRow("Longitude",item.lng)}
-    `;
-
-    actions=`
-      <button class="btn blue" onclick="editCustomer('${id}')">Edit Customer</button>
-      <button class="btn danger" onclick="deleteEntity('customer','${id}')">Delete</button>
-    `;
-  }
-
-  if(type==="box"){
-
-    const pole=getEntity("pole",item.poleId);
-
-    const customers=data.customers.filter(c=>
-      c.sourceType==="box"&&c.sourceId===id
-    );
-
-    document.getElementById("infoTitle").textContent="Sub Box Information";
-
-    html=`
-      ${infoRow("Box Name",item.name)}
-      ${infoRow("Fiber Name",item.fiberName||"-")}
-      ${infoRow("Fiber Code",item.fiberCode||"-")}
-      ${infoRow("Fiber Meter",item.fiberMeter||"-")}
-      ${infoRow("Connected Pole",pole?pole.name:"-")}
-      ${infoRow("Total Customer",customers.length)}
-      ${infoRow("Latitude",item.lat)}
-      ${infoRow("Longitude",item.lng)}
-
-      <div class="section-label">CONNECTED CUSTOMERS</div>
-
-      ${customers.map(c=>`
-        <div class="info-line">
-          <strong>${esc(c.name)}</strong>
-          <span>${esc(c.ip||"-")}</span>
-        </div>
-      `).join("")||'<div class="empty">No Customer Connected</div>'}
-    `;
-
-    actions=`
-      <button class="btn" onclick="addCustomerToBox('${id}')">+ Customer</button>
-      <button class="btn blue" onclick="editBox('${id}')">Edit Box</button>
-      <button class="btn danger" onclick="deleteEntity('box','${id}')">Delete</button>
-    `;
-  }
-
-  document.getElementById("infoContent").innerHTML=html;
-  document.getElementById("infoActions").innerHTML=actions;
-
-  if(type==="pole")activePoleId=id;
-  else activePoleId=item.poleId;
-
-  openModal("infoModal");
-}
-
-/* DELETE */
-
-function deleteEntity(type,id){
-
-  if(!confirm("আপনি কি নিশ্চিতভাবে এটি Delete করতে চান?"))return;
-
-  if(type==="pole"){
-
-    const linkedBoxes=data.boxes.some(b=>b.poleId===id);
-    const linkedCustomers=data.customers.some(c=>c.poleId===id);
-
-    if(linkedBoxes||linkedCustomers){
-      alert("এই Pole-এর সাথে Customer অথবা Sub Box যুক্ত আছে। আগে Connection সরিয়ে নিন।");
-      return;
-    }
-
-    data.poles=data.poles.filter(x=>x.id!==id);
-  }
-
-  if(type==="customer"){
-    data.customers=data.customers.filter(x=>x.id!==id);
-  }
-
-  if(type==="box"){
-
-    if(data.customers.some(c=>c.sourceType==="box"&&c.sourceId===id)){
-      alert("এই Sub Box-এর সাথে Customer যুক্ত আছে। আগে Customer Connection পরিবর্তন করুন।");
-      return;
-    }
-
-    data.boxes=data.boxes.filter(x=>x.id!==id);
-  }
-
-  closeModal("infoModal");
-  saveData();
-}
-
-/* HEADER COUNTS */
-
+const map=L.map('map').setView([22.3575,91.7850],16);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'}).addTo(map);
+
+function typeOf(id){return itemTypes.find(x=>x.id===id)||{id,name:id,icon:'📍',color:'#64748b',enabled:true}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeIcon(t){return L.divIcon({className:'',html:`<div class="marker" style="background:${esc(t.color)}">${esc(t.icon)}</div>`,iconSize:[36,36],iconAnchor:[18,18]})}
+function getName(id){let e=entities.find(x=>x.id===id);return e?e.name:'Not connected'}
 function updateStats(){
-
-  document.getElementById("poleCount").textContent=data.poles.length;
-  document.getElementById("customerCount").textContent=data.customers.length;
-  document.getElementById("boxCount").textContent=data.boxes.length;
+ let html='';
+ const counts=[
+  ...itemTypes.filter(t=>['pole','customer','subbox'].includes(t.id)).map(t=>({name:t.name,count:entities.filter(e=>e.typeId===t.id).length})),
+  {name:'Total',count:entities.length}
+ ];
+ counts.forEach(x=>html+=`<div class="stat"><b>${x.count}</b><small>${esc(x.name)}</small></div>`);
+ document.getElementById('stats').innerHTML=html;
 }
-
-/* RESET MAP */
-
-function resetView(){
-
-  const all=[
-    ...data.poles,
-    ...data.boxes,
-    ...data.customers
-  ];
-
-  if(all.length){
-
-    const bounds=L.latLngBounds(
-      all.map(x=>[Number(x.lat),Number(x.lng)])
-    );
-
-    map.fitBounds(bounds,{
-      padding:[45,45],
-      maxZoom:17
-    });
-
-  }else{
-
-    map.setView([22.3569,91.7832],13);
-  }
+function renderAddButtons(){
+ const box=document.getElementById('addButtons');box.innerHTML='';
+ itemTypes.filter(t=>t.enabled!==false).forEach(t=>{
+  const b=document.createElement('button');b.className='primary';b.textContent=`${t.icon} + ${t.name}`;
+  b.onclick=()=>startAdd(t.id);box.appendChild(b);
+ });
 }
-
-/* DEMO DATA */
-
-function createDemoData(){
-
-  if(data.poles.length||data.customers.length||data.boxes.length)return;
-
-  const p1=uid();
-  const p2=uid();
-  const b1=uid();
-
-  data.poles=[
-    {
-      id:p1,
-      name:"POLE-001",
-      address:"Main Road",
-      lat:22.3569,
-      lng:91.7832
-    },
-    {
-      id:p2,
-      name:"POLE-002",
-      address:"Market Road",
-      lat:22.3590,
-      lng:91.7860
-    }
-  ];
-
-  data.boxes=[
-    {
-      id:b1,
-      name:"BOX-001",
-      fiberName:"Main Fiber",
-      fiberCode:"FBR-001",
-      fiberMeter:250,
-      poleId:p1,
-      lat:22.3577,
-      lng:91.7842
-    }
-  ];
-
-  data.customers=[
-    {
-      id:uid(),
-      name:"Demo Customer 01",
-      ip:"192.168.1.10",
-      address:"Demo Address",
-      type:"Fiber",
-      poleId:p1,
-      sourceType:"box",
-      sourceId:b1,
-      lat:22.3582,
-      lng:91.7851
-    },
-    {
-      id:uid(),
-      name:"Demo Customer 02",
-      ip:"192.168.1.11",
-      address:"Demo Address 02",
-      type:"UTP Cable",
-      poleId:p2,
-      sourceType:"pole",
-      sourceId:p2,
-      lat:22.3600,
-      lng:91.7870
-    }
-  ];
-
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+function draw(){
+ Object.values(markers).forEach(m=>map.removeLayer(m));markers={};
+ lines.forEach(l=>map.removeLayer(l));lines=[];
+ entities.forEach(e=>{
+  const t=typeOf(e.typeId);if(t.enabled===false)return;
+  const marker=L.marker([e.lat,e.lng],{icon:makeIcon(t),draggable:true}).addTo(map);
+  marker.on('click',()=>showInfo(e.id));
+  marker.on('dragend',ev=>{
+   const p=ev.target.getLatLng();e.lat=p.lat;e.lng=p.lng;saveAll();drawLines();
+  });
+  marker.bindTooltip(`${t.name}: ${e.name}`);
+  markers[e.id]=marker;
+ });
+ drawLines();updateStats();renderAddButtons();
 }
-
-/* START */
-
-loadData();
-createDemoData();
-renderAll();
-
-setTimeout(()=>{
-  map.invalidateSize();
-  resetView();
-},300);
-
+function drawLines(){
+ lines.forEach(l=>map.removeLayer(l));lines=[];
+ entities.forEach(e=>{
+  if(!e.sourceId)return;
+  const source=entities.find(x=>x.id===e.sourceId);if(!source)return;
+  const color=typeOf(e.typeId).color||'#64748b';
+  lines.push(L.polyline([[source.lat,source.lng],[e.lat,e.lng]],{color,weight:3,opacity:.8}).addTo(map));
+ });
+}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function openModal(id){document.getElementById(id).classList.add('show')}
+function setHint(s){document.getElementById('hint').textContent=s}
+function startAdd(typeId){
+ if(!itemTypes.some(t=>t.id===typeId&&t.enabled!==false))return;
+ activeType=typeId;placing=true;editId=null;
+ setHint('Map-এর উপর ক্লিক করে '+typeOf(typeId).name+'-এর Location নির্বাচন করুন');
+}
+map.on('click',ev=>{
+ if(!placing||!activeType)return;
+ const lat=ev.latlng.lat,lng=ev.latlng.lng;
+ placing=false;setHint('Location selected · এখন তথ্য পূরণ করুন');
+ openForm(activeType,null,lat,lng);
+});
+function sourceOptions(typeId,current){
+ let options='<option value="">No connection</option>';
+ entities.filter(e=>e.id!==editId).forEach(e=>{
+  options+=`<option value="${esc(e.id)}" ${e.id===current?'selected':''}>${esc(typeOf(e.typeId).name)} — ${esc(e.name)}</option>`;
+ });
+ return options;
+}
+function openForm(typeId,entity,lat,lng){
+ editId=entity?entity.id:null;
+ const t=typeOf(typeId);
+ document.getElementById('formTitle').textContent=(entity?'Edit ':'Add ')+t.name;
+ document.getElementById('entityId').value=entity?.id||'';
+ document.getElementById('entityType').value=typeId;
+ const f=entity?.fields||{};
+ let html=`<div class="field"><label>${esc(t.name)} Name *</label><input name="name" required value="${esc(entity?.name||'')}"></div>
+ <div class="grid">
+ <div class="field"><label>Latitude *</label><input name="lat" type="number" step="any" required value="${entity?.lat??lat??''}"></div>
+ <div class="field"><label>Longitude *</label><input name="lng" type="number" step="any" required value="${entity?.lng??lng??''}"></div>
+ </div>`;
+ if(typeId==='customer'){
+  html+=`<div class="field"><label>IP Address</label><input name="ip" value="${esc(f.ip||'')}"></div>
+  <div class="field"><label>Address</label><input name="address" value="${esc(f.address||'')}"></div>
+  <div class="field"><label>Connection Type</label><select name="connectionType">
+  ${['Fiber','UTP Cable','Wireless'].map(x=>`<option ${f.connectionType===x?'selected':''}>${x}</option>`).join('')}</select></div>`;
+ }else if(typeId==='subbox'){
+  html+=`<div class="field"><label>Fiber Name</label><input name="fiberName" value="${esc(f.fiberName||'')}"></div>
+  <div class="grid"><div class="field"><label>Fiber Code</label><input name="fiberCode" value="${esc(f.fiberCode||'')}"></div>
+  <div class="field"><label>Fiber Meter</label><input name="fiberMeter" value="${esc(f.fiberMeter||'')}"></div></div>`;
+ }else{
+  html+=`<div class="field"><label>Address / Note</label><input name="address" value="${esc(f.address||'')}"></div>`;
+ }
+ html+=`<div class="field"><label>Connected From</label><select name="sourceId">${sourceOptions(typeId,entity?.sourceId||'')}</select></div>`;
+ document.getElementById('dynamicFields').innerHTML=html;
+ openModal('formModal');
+}
+document.getElementById('entityForm').addEventListener('submit',ev=>{
+ ev.preventDefault();const form=new FormData(ev.target),typeId=document.getElementById('entityType').value;
+ const id=document.getElementById('entityId').value||('e'+Date.now());
+ const old=entities.find(e=>e.id===id);
+ const fields={};
+ ['ip','address','connectionType','fiberName','fiberCode','fiberMeter'].forEach(k=>{if(form.has(k))fields[k]=form.get(k)});
+ const obj={id,typeId,name:form.get('name').trim(),lat:Number(form.get('lat')),lng:Number(form.get('lng')),sourceId:form.get('sourceId')||'',fields};
+ if(old)entities=entities.map(e=>e.id===id?obj:e);else entities.push(obj);
+ saveAll();draw();closeModal('formModal');setHint('Saved successfully · Demo data');
+});
+function showInfo(id){
+ const e=entities.find(x=>x.id===id);if(!e)return;selectedId=id;
+ const t=typeOf(e.typeId),f=e.fields||{};
+ document.getElementById('infoTitle').textContent=t.icon+' '+e.name;
+ let rows=`<div class="infoLine"><span>Type</span>${esc(t.name)}</div>
+ <div class="infoLine"><span>Latitude</span>${e.lat.toFixed(6)}</div>
+ <div class="infoLine"><span>Longitude</span>${e.lng.toFixed(6)}</div>
+ <div class="infoLine"><span>Connected From</span>${esc(getName(e.sourceId))}</div>`;
+ Object.entries(f).forEach(([k,v])=>{if(v)rows+=`<div class="infoLine"><span>${esc(k.replace(/[A-Z]/g,m=>' '+m).replace(/^./,m=>m.toUpperCase()))}</span>${esc(v)}</div>`});
+ document.getElementById('infoBody').innerHTML=rows;
+ document.getElementById('infoActions').innerHTML=`<button class="primary" onclick="editEntity('${id}')">✏️ Edit</button>
+ <button class="red" onclick="deleteEntity('${id}')">Delete</button>`;
+ openModal('infoModal');
+}
+function editEntity(id){const e=entities.find(x=>x.id===id);if(!e)return;closeModal('infoModal');openForm(e.typeId,e,e.lat,e.lng)}
+function deleteEntity(id){
+ if(!confirm('এই Item Delete করতে চান?'))return;
+ entities=entities.filter(e=>e.id!==id);
+ entities.forEach(e=>{if(e.sourceId===id)e.sourceId=''});
+ saveAll();draw();closeModal('infoModal');setHint('Item deleted');
+}
+function refreshFromSettings(){
+ loadTypes();draw();
+}
+window.addEventListener('storage',ev=>{if(ev.key===ITEMS_KEY){refreshFromSettings()}if(ev.key===DATA_KEY){entities=read(DATA_KEY,[]);draw()}});
+window.addEventListener('focus',refreshFromSettings);
+loadTypes();seedDemo();draw();
 </script>
-
 </body>
 </html>
