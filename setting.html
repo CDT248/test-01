@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,392 +5,402 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Map Settings | ONE ONLINE</title>
 <style>
-:root{--bg:#f3f6fb;--panel:#fff;--text:#172033;--muted:#718096;--line:#e2e8f0}
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#172338;--text:#e8f0fc;--muted:#91a3bd;--line:#293950;--green:#16a879;--red:#ef5968}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
-.header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px}
-.header h2{font-size:20px;margin:0}
-.header p{font-size:12px;color:var(--muted);margin:6px 0 0}
-.wrap{max-width:1100px;margin:22px auto;padding:0 15px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 15px #17203308}
-.card h3{font-size:16px;margin:0 0 15px}
-.field{margin:12px 0}
-.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#475569}
-input[type=text]{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:8px;padding:9px;font:inherit}
-input[type=color]{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:8px;padding:4px;cursor:pointer;background:white}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;background:#e9eef7;color:#26344b}
-button.primary{background:#2563eb;color:white}
-button.red{background:#fee2e2;color:#b91c1c}
-button.green{background:#dcfce7;color:#166534}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-.preview{display:flex;align-items:center;gap:13px;padding:13px;background:#f6f8fc;border:1px solid var(--line);border-radius:10px;margin:14px 0}
-.previewIcon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;color:white;border:3px solid white;box-shadow:0 2px 8px #0002}
-.preview small{display:block;color:var(--muted);margin-top:4px}
-.item{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:11px;border-radius:10px;margin:9px 0;background:white}
-.itemIcon{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:22px;color:white;flex-shrink:0}
-.itemInfo{flex:1;min-width:0}
-.itemInfo b{display:block}
-.itemInfo small{color:var(--muted);font-size:11px}
-.itemActions{display:flex;gap:5px;flex-wrap:wrap}
-.itemActions button{padding:8px 9px;font-size:11px}
-.status{font-size:10px;border-radius:20px;padding:4px 7px;background:#dcfce7;color:#166534}
-.status.off{background:#fee2e2;color:#991b1b}
-.note{font-size:12px;color:#64748b;line-height:1.6;background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:9px;margin-top:15px}
-.empty{text-align:center;color:#94a3b8;padding:25px}
-.mapModes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.mode{border:2px solid var(--line);border-radius:11px;overflow:hidden;cursor:pointer;background:#fff;transition:.2s;min-width:0}
-.mode.active{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb18}
-.mode input{display:none}
-.modePreview{height:85px;display:flex;align-items:center;justify-content:center;font-size:30px}
-.roadPreview{background:linear-gradient(25deg,#d9e8d7 25%,#fff 25%,#fff 31%,#d9e8d7 31%,#d9e8d7 57%,#fff 57%,#fff 63%,#d9e8d7 63%)}
-.satPreview{background:linear-gradient(135deg,#344c32,#71834d,#344c32,#827b4d)}
-.hybridPreview{background:linear-gradient(135deg,#344c32,#71834d,#344c32,#827b4d);position:relative}
-.hybridPreview:after{content:"";width:100%;height:2px;background:#fff;transform:rotate(-25deg);box-shadow:0 0 3px #000}
-.networkPreview{background-color:#101a2b;background-image:linear-gradient(#ffffff18 1px,transparent 1px),linear-gradient(90deg,#ffffff18 1px,transparent 1px);background-size:17px 17px;color:#22c55e}
-.modeText{padding:9px}
-.modeText b{font-size:12px;display:block}
-.modeText small{font-size:10px;color:var(--muted);display:block;margin-top:5px;line-height:1.4}
-.modeCheck{font-size:10px;color:#2563eb;font-weight:bold;margin-top:7px;display:block;min-height:12px}
-.saveStatus{font-size:12px;color:#16834e;margin-top:10px;min-height:16px}
-@media(max-width:850px){.mapModes{grid-template-columns:1fr 1fr}}
-@media(max-width:750px){.wrap{grid-template-columns:1fr;margin:14px auto}.grid{grid-template-columns:1fr}}
-@media(max-width:420px){.mapModes{grid-template-columns:1fr 1fr}.item{flex-wrap:wrap}.itemActions{width:100%}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+.top{padding:17px 20px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top small{display:block;color:var(--muted);margin-top:4px}
+main{max-width:1100px;margin:20px auto;padding:0 15px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:17px;margin:0 0 14px}
+.row{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:140px}
+.field label{font-size:12px;color:var(--muted)}
+input,select{background:#0b1423;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;width:100%}
+button,.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer;text-decoration:none}
+.primary{background:var(--green);color:white}
+.danger{background:#54232d;color:#ffdce0}
+.list{display:grid;gap:8px;margin-top:14px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--panel2);padding:11px;border-radius:10px;flex-wrap:wrap}
+.item .meta{display:flex;gap:10px;align-items:center}
+.swatch{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid #fff5}
+.muted{color:var(--muted);font-size:12px}
+.toggle{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:13px}
+.toggle input{width:auto}
+@media(max-width:600px){.card{padding:13px}.row .field{min-width:100%}}
 </style>
 </head>
-
 <body>
 
-<header class="header">
- <h2>⚙️ MAP SETTINGS | ONE ONLINE</h2>
- <p>Manage Map View, Network Mode, Icons, Names and Colors · Demo Mode</p>
+<header class="top">
+ <div>
+  <b>ONE ONLINE | MAP SETTINGS</b>
+  <small>Map type, location type and live connection wire settings</small>
+ </div>
+ <a class="btn" href="map.html">← Back to Map</a>
 </header>
 
-<main class="wrap">
+<main>
 
-<!-- MAP VIEW SETTINGS -->
-<section class="card" style="grid-column:1/-1">
- <h3>🗺️ Map View Settings</h3>
- <p style="font-size:12px;color:#718096;margin-top:-7px">
- Select your preferred Network Map display mode.
- </p>
-
- <div class="mapModes">
-
-  <label class="mode" id="modeRoad">
-   <input type="radio" name="mapMode" value="road">
-   <div class="modePreview roadPreview">🛣️</div>
-   <div class="modeText">
-    <b>Road Mode</b>
-    <small>Roads, buildings and area details</small>
-    <span class="modeCheck" id="checkRoad"></span>
-   </div>
-  </label>
-
-  <label class="mode" id="modeSatellite">
-   <input type="radio" name="mapMode" value="satellite">
-   <div class="modePreview satPreview">🛰️</div>
-   <div class="modeText">
-    <b>Satellite Mode</b>
-    <small>Satellite imagery without labels</small>
-    <span class="modeCheck" id="checkSatellite"></span>
-   </div>
-  </label>
-
-  <label class="mode" id="modeHybrid">
-   <input type="radio" name="mapMode" value="hybrid">
-   <div class="modePreview hybridPreview">🌍</div>
-   <div class="modeText">
-    <b>Hybrid Mode</b>
-    <small>Satellite imagery with road labels</small>
-    <span class="modeCheck" id="checkHybrid"></span>
-   </div>
-  </label>
-
-  <label class="mode" id="modeNetwork">
-   <input type="radio" name="mapMode" value="network">
-   <div class="modePreview networkPreview">🔗</div>
-   <div class="modeText">
-    <b>Network Mode</b>
-    <small>Only network icons, nodes and connection lines</small>
-    <span class="modeCheck" id="checkNetwork"></span>
-   </div>
-  </label>
-
- </div>
-
- <div class="actions">
-  <button class="primary" onclick="saveMapMode()">Save Map View</button>
-  <button onclick="resetMapMode()">Default Road Mode</button>
- </div>
-
- <div class="saveStatus" id="mapStatus"></div>
-
- <div class="note">
-  <b>Mode Details:</b><br>
-  🛣️ Road = OpenStreetMap Road Layer.<br>
-  🛰️ Satellite = Esri Satellite Imagery.<br>
-  🌍 Hybrid = Satellite + Reference Labels.<br>
-  🔗 Network = No background map tiles; only your network markers and connection lines.
+<section class="card">
+ <h2>Map View</h2>
+ <div class="row">
+  <div class="field">
+   <label>Default Map View</label>
+   <select id="mapView">
+    <option value="road">Road (OpenStreetMap)</option>
+    <option value="satellite">Satellite (Esri)</option>
+    <option value="hybrid">Hybrid</option>
+    <option value="network">Network Only</option>
+   </select>
+  </div>
+  <button class="primary" onclick="saveView()">Save Map View</button>
  </div>
 </section>
 
-<!-- ITEM EDITOR -->
 <section class="card">
- <h3 id="editorTitle">➕ Add New Map Item</h3>
-
- <form id="itemForm">
-  <input type="hidden" id="itemId">
-
+ <h2>Live Connection / Wire Settings</h2>
+ <div class="row">
   <div class="field">
-   <label>Item Name *</label>
-   <input type="text" id="itemName" placeholder="Example: Main Box" required maxlength="35">
+   <label>Wire Color</label>
+   <input type="color" id="wireColor" value="#19d69a">
   </div>
-
-  <div class="grid">
-   <div class="field">
-    <label>Icon / Emoji *</label>
-    <input type="text" id="itemIcon" placeholder="Example: 🗄️" required maxlength="8">
-   </div>
-   <div class="field">
-    <label>Icon Color *</label>
-    <input type="color" id="itemColor" value="#7c3aed">
-   </div>
-  </div>
-
-  <div class="preview">
-   <div class="previewIcon" id="previewIcon" style="background:#7c3aed">🗄️</div>
-   <div>
-    <b id="previewName">Main Box</b>
-    <small>Map Marker Preview</small>
-   </div>
-  </div>
-
   <div class="field">
-   <label><input type="checkbox" id="itemEnabled" checked> Show this item in Map Add Options</label>
+   <label>Wire Width (px)</label>
+   <input type="number" id="wireWidth" min="1" max="12" value="4">
   </div>
-
-  <div class="actions">
-   <button class="primary" type="submit" id="saveBtn">Save Item</button>
-   <button type="button" onclick="resetForm()">Clear Form</button>
+  <div class="field">
+   <label>Opacity (0.1–1)</label>
+   <input type="number" id="wireOpacity" min=".1" max="1" step=".05" value=".95">
   </div>
- </form>
-
- <div class="note">
-  Emoji যেমন 📦 📡 🗄️ 🛜 ব্যবহার করতে পারো। নতুন Item যোগ করলে সেটির জন্য Map-এ আলাদা Add Button তৈরি হবে।
+  <div class="field">
+   <label>Animation</label>
+   <select id="wireAnimation">
+    <option value="true">Live dotted / moving</option>
+    <option value="false">Static dotted</option>
+   </select>
+  </div>
+  <button class="primary" onclick="saveWire()">Save Wire Settings</button>
  </div>
+ <p class="muted">সব explicit connection এই style ব্যবহার করবে। আলাদা connection-এর নিজস্ব color থাকলে সেটি অগ্রাধিকার পাবে।</p>
 </section>
 
-<!-- ITEM LIST -->
 <section class="card">
- <h3>🧩 Map Items</h3>
- <div id="itemList"></div>
- <div class="note">
-  কোনো Item OFF করলে সেটি Map-এর Add Option থেকে লুকানো থাকবে। Delete করলে ওই Type-এর Map Data-ও Delete হবে।
+ <h2>Location Types</h2>
+ <div class="row">
+  <div class="field">
+   <label>Type Name</label>
+   <input id="typeName" placeholder="e.g. Main Box">
+  </div>
+  <div class="field">
+   <label>Icon / Emoji</label>
+   <input id="typeIcon" placeholder="📦" maxlength="5">
+  </div>
+  <div class="field">
+   <label>Marker Color</label>
+   <input type="color" id="typeColor" value="#e3a329">
+  </div>
+  <button class="primary" onclick="addType()">＋ Add Type</button>
  </div>
+ <div class="list" id="typeList"></div>
+</section>
+
+<section class="card">
+ <h2>Connection Types</h2>
+ <div class="row">
+  <div class="field">
+   <label>Connection Name</label>
+   <input id="connName" placeholder="Fiber / Cable / Wireless">
+  </div>
+  <div class="field">
+   <label>Connection Color</label>
+   <input type="color" id="connColor" value="#19d69a">
+  </div>
+  <button class="primary" onclick="addConnType()">＋ Add Connection Type</button>
+ </div>
+ <div class="list" id="connList"></div>
+</section>
+
+<section class="card">
+ <h2>Data Tools</h2>
+ <div class="row">
+  <button onclick="exportData()">Export Map Backup</button>
+  <label class="btn">
+   Import Backup
+   <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+  </label>
+  <button class="danger" onclick="resetDemo()">Reset Map Data</button>
+ </div>
+ <p class="muted">এই পেজ ও map.html একই browser origin-এ চালাতে হবে, যাতে Local Storage data share হয়।</p>
 </section>
 
 </main>
 
 <script>
-const ITEMS_KEY='one_online_map_items_v1';
-const DATA_KEY='one_online_map_data_v1';
-const VIEW_KEY='one_online_map_view_v1';
+const K_ITEMS='one_online_map_items_v1';
+const K_DATA='one_online_map_data_v1';
+const K_VIEW='one_online_map_view_v1';
+const K_CT='one_online_connection_types_v1';
+const K_WIRE='one_online_map_wire_settings_v1';
 
 const defaults=[
- {id:'pole',name:'Pole',icon:'📡',color:'#16a34a',enabled:true},
- {id:'customer',name:'Customer',icon:'👤',color:'#2563eb',enabled:true},
- {id:'subbox',name:'Sub Box',icon:'📦',color:'#d97706',enabled:true}
+ {id:'mainbox',name:'Main Box',icon:'🗄️',color:'#e3a329',enabled:true},
+ {id:'subbox',name:'Sub Box',icon:'📦',color:'#9b72e8',enabled:true},
+ {id:'pole',name:'Pole',icon:'🗼',color:'#2797e8',enabled:true},
+ {id:'customer',name:'Customer',icon:'🏠',color:'#19ad7b',enabled:true}
 ];
 
-let items=[];
+function read(k,d){
+ try{return JSON.parse(localStorage.getItem(k))??d}
+ catch(e){return d}
+}
 
-function read(key,fallback){
- try{
-  const v=localStorage.getItem(key);
-  return v?JSON.parse(v):fallback;
- }catch(e){return fallback}
-}
-function save(){
- localStorage.setItem(ITEMS_KEY,JSON.stringify(items));
-}
+let types=read(K_ITEMS,defaults);
+
+let connTypes=read(K_CT,[
+ {name:'Fiber',color:'#19d69a',enabled:true},
+ {name:'Cable',color:'#e3a329',enabled:true},
+ {name:'Wireless',color:'#3987ff',enabled:true}
+]);
+
 function esc(s){
  return String(s??'').replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
 }
 
-// MAP MODE
-function loadMapMode(){
- let mode=read(VIEW_KEY,'road');
- if(!['road','satellite','hybrid','network'].includes(mode))mode='road';
-
- const radio=document.querySelector(`input[name="mapMode"][value="${mode}"]`);
- if(radio)radio.checked=true;
- updateModeCards();
-}
-function updateModeCards(){
- const mode=document.querySelector('input[name="mapMode"]:checked')?.value||'road';
-
- ['road','satellite','hybrid','network'].forEach(x=>{
-  const cap=x.charAt(0).toUpperCase()+x.slice(1);
-  document.getElementById('mode'+cap).classList.toggle('active',x===mode);
-  document.getElementById('check'+cap).textContent=x===mode?'✓ Selected':'';
- });
-}
-document.querySelectorAll('input[name="mapMode"]').forEach(r=>{
- r.addEventListener('change',updateModeCards);
-});
-function saveMapMode(){
- const mode=document.querySelector('input[name="mapMode"]:checked')?.value||'road';
- localStorage.setItem(VIEW_KEY,JSON.stringify(mode));
- document.getElementById('mapStatus').textContent='✓ Map View Saved: '+mode.toUpperCase();
-}
-function resetMapMode(){
- document.querySelector('input[name="mapMode"][value="road"]').checked=true;
- updateModeCards();
- saveMapMode();
+function saveTypes(){
+ localStorage.setItem(K_ITEMS,JSON.stringify(types));
+ renderTypes();
 }
 
-// ITEM SETTINGS
-function load(){
- const saved=read(ITEMS_KEY,null);
- items=Array.isArray(saved)&&saved.length?saved:defaults.map(x=>({...x}));
- save();
- render();
-}
-function render(){
- const list=document.getElementById('itemList');
- if(!items.length){
-  list.innerHTML='<div class="empty">No Map Items Found</div>';
-  return;
- }
- list.innerHTML=items.map(x=>`
- <div class="item">
-  <div class="itemIcon" style="background:${esc(x.color)}">${esc(x.icon)}</div>
-  <div class="itemInfo">
-   <b>${esc(x.name)}</b>
-   <small>${esc(x.id)} · ${esc(x.color)}</small>
-   <div style="margin-top:5px">
-    <span class="status ${x.enabled===false?'off':''}">
-     ${x.enabled===false?'Hidden':'Active'}
-    </span>
+function renderTypes(){
+ document.getElementById('typeList').innerHTML=types.map((t,i)=>`
+  <div class="item">
+   <div class="meta">
+    <span>${esc(t.icon||'📍')}</span>
+    <span class="swatch" style="background:${esc(t.color)}"></span>
+    <div>
+     <b>${esc(t.name)}</b>
+     <div class="muted">${esc(t.id)}</div>
+    </div>
+   </div>
+   <div class="row">
+    <label class="toggle">
+     <input type="checkbox" ${t.enabled!==false?'checked':''} onchange="toggleType(${i},this.checked)">
+     Active
+    </label>
+    <button onclick="editType(${i})">Edit</button>
+    <button class="danger" onclick="deleteType(${i})">Delete</button>
    </div>
   </div>
-  <div class="itemActions">
-   <button onclick="editItem('${esc(x.id)}')">✏️ Edit</button>
-   <button class="green" onclick="toggleItem('${esc(x.id)}')">${x.enabled===false?'Show':'Hide'}</button>
-   <button class="red" onclick="deleteItem('${esc(x.id)}')">Delete</button>
+ `).join('');
+}
+
+function addType(){
+ let name=document.getElementById('typeName').value.trim();
+ if(!name)return alert('Type name দিন');
+
+ let id=name.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'_'+Date.now();
+
+ types.push({
+  id,
+  name,
+  icon:document.getElementById('typeIcon').value||'📍',
+  color:document.getElementById('typeColor').value,
+  enabled:true
+ });
+
+ document.getElementById('typeName').value='';
+ saveTypes();
+}
+
+function toggleType(i,v){
+ types[i].enabled=v;
+ saveTypes();
+}
+
+function editType(i){
+ let t=types[i];
+ let n=prompt('Type name',t.name);
+ if(n===null)return;
+ if(!n.trim())return alert('Name empty রাখা যাবে না');
+
+ let ic=prompt('Icon / Emoji',t.icon||'📍');
+ let co=prompt('Color HEX',t.color||'#888888');
+
+ t.name=n.trim();
+ if(ic!==null)t.icon=ic;
+ if(co!==null&&/^#[0-9a-f]{6}$/i.test(co))t.color=co;
+
+ saveTypes();
+}
+
+function deleteType(i){
+ let t=types[i];
+
+ if(!confirm(`"${t.name}" type delete করবেন? এই type-এর location data delete হবে না, তবে marker type বদলাতে হবে।`))return;
+
+ let d=read(K_DATA,{items:[],connections:[]});
+
+ (d.items||d.locations||[]).forEach(x=>{
+  if((x.typeId||x.type)===t.id)x.typeId='customer';
+ });
+
+ types.splice(i,1);
+ localStorage.setItem(K_DATA,JSON.stringify(d));
+ saveTypes();
+}
+
+function saveView(){
+ localStorage.setItem(K_VIEW,document.getElementById('mapView').value);
+ alert('Map view saved');
+}
+
+function saveWire(){
+ let o={
+  color:document.getElementById('wireColor').value,
+  width:Number(document.getElementById('wireWidth').value)||4,
+  opacity:Number(document.getElementById('wireOpacity').value)||.95,
+  animated:document.getElementById('wireAnimation').value==='true'
+ };
+
+ localStorage.setItem(K_WIRE,JSON.stringify(o));
+ alert('Wire settings saved');
+}
+
+function renderConn(){
+ document.getElementById('connList').innerHTML=connTypes.map((c,i)=>`
+  <div class="item">
+   <div class="meta">
+    <span class="swatch" style="background:${esc(c.color)}"></span>
+    <b>${esc(c.name)}</b>
+   </div>
+   <div class="row">
+    <label class="toggle">
+     <input type="checkbox" ${c.enabled!==false?'checked':''} onchange="toggleConn(${i},this.checked)">
+     Active
+    </label>
+    <button onclick="editConn(${i})">Edit</button>
+    <button class="danger" onclick="deleteConn(${i})">Delete</button>
+   </div>
   </div>
- </div>`).join('');
+ `).join('');
+
+ localStorage.setItem(K_CT,JSON.stringify(connTypes));
 }
-function resetForm(){
- document.getElementById('itemForm').reset();
- document.getElementById('itemId').value='';
- document.getElementById('itemColor').value='#7c3aed';
- document.getElementById('itemEnabled').checked=true;
- document.getElementById('editorTitle').textContent='➕ Add New Map Item';
- document.getElementById('saveBtn').textContent='Save Item';
- updatePreview();
+
+function addConnType(){
+ let name=document.getElementById('connName').value.trim();
+ if(!name)return alert('Connection name দিন');
+
+ connTypes.push({
+  name,
+  color:document.getElementById('connColor').value,
+  enabled:true
+ });
+
+ document.getElementById('connName').value='';
+ renderConn();
 }
-function updatePreview(){
- const name=document.getElementById('itemName').value||'New Map Item';
- const icon=document.getElementById('itemIcon').value||'📍';
- const color=document.getElementById('itemColor').value;
- document.getElementById('previewName').textContent=name;
- document.getElementById('previewIcon').textContent=icon;
- document.getElementById('previewIcon').style.background=color;
+
+function toggleConn(i,v){
+ connTypes[i].enabled=v;
+ renderConn();
 }
-['itemName','itemIcon','itemColor'].forEach(id=>{
- document.getElementById(id).addEventListener('input',updatePreview);
+
+function editConn(i){
+ let c=connTypes[i];
+ let n=prompt('Connection type name',c.name);
+ if(n===null)return;
+ if(n.trim())c.name=n.trim();
+
+ let color=prompt('Color HEX',c.color);
+ if(color&&/^#[0-9a-f]{6}$/i.test(color))c.color=color;
+
+ renderConn();
+}
+
+function deleteConn(i){
+ if(!confirm('এই connection type delete করবেন?'))return;
+ connTypes.splice(i,1);
+ renderConn();
+}
+
+function exportData(){
+ let backup={
+  items:types,
+  data:read(K_DATA,{items:[],connections:[]}),
+  view:read(K_VIEW,'road'),
+  connectionTypes:connTypes,
+  wire:read(K_WIRE,{
+   color:'#19d69a',
+   width:4,
+   opacity:.95,
+   animated:true
+  })
+ };
+
+ let a=document.createElement('a');
+ let url=URL.createObjectURL(
+  new Blob([JSON.stringify(backup,null,2)],{type:'application/json'})
+ );
+
+ a.href=url;
+ a.download='one-online-map-backup.json';
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function importData(e){
+ let f=e.target.files[0];
+ if(!f)return;
+
+ let r=new FileReader();
+
+ r.onload=()=>{
+  try{
+   let b=JSON.parse(r.result);
+
+   if(b.items)localStorage.setItem(K_ITEMS,JSON.stringify(b.items));
+   if(b.data)localStorage.setItem(K_DATA,JSON.stringify(b.data));
+   if(b.view)localStorage.setItem(K_VIEW,JSON.stringify(b.view));
+   if(b.connectionTypes)localStorage.setItem(K_CT,JSON.stringify(b.connectionTypes));
+   if(b.wire)localStorage.setItem(K_WIRE,JSON.stringify(b.wire));
+
+   alert('Backup imported.');
+   location.reload();
+
+  }catch(err){
+   alert('Invalid backup file');
+  }
+ };
+
+ r.readAsText(f);
+}
+
+function resetDemo(){
+ if(!confirm('Map data এবং connections সম্পূর্ণ reset করবেন?'))return;
+ localStorage.removeItem(K_DATA);
+ alert('Map data cleared.');
+}
+
+document.getElementById('mapView').value=read(K_VIEW,'road');
+
+let w=read(K_WIRE,{
+ color:'#19d69a',
+ width:4,
+ opacity:.95,
+ animated:true
 });
-function makeId(name){
- let base=name.toLowerCase().trim().replace(/[^a-z0-9]+/g,'').slice(0,18)||'item';
- let id=base,n=2;
- while(items.some(x=>x.id===id))id=base+n++;
- return id;
-}
-function editItem(id){
- const x=items.find(i=>i.id===id);
- if(!x)return;
 
- document.getElementById('itemId').value=x.id;
- document.getElementById('itemName').value=x.name;
- document.getElementById('itemIcon').value=x.icon;
- document.getElementById('itemColor').value=x.color;
- document.getElementById('itemEnabled').checked=x.enabled!==false;
- document.getElementById('editorTitle').textContent='✏️ Edit Map Item';
- document.getElementById('saveBtn').textContent='Update Item';
+document.getElementById('wireColor').value=w.color;
+document.getElementById('wireWidth').value=w.width;
+document.getElementById('wireOpacity').value=w.opacity;
+document.getElementById('wireAnimation').value=String(w.animated);
 
- updatePreview();
- window.scrollTo({top:0,behavior:'smooth'});
-}
-function toggleItem(id){
- const x=items.find(i=>i.id===id);
- if(!x)return;
- x.enabled=x.enabled===false;
- save();
- render();
-}
-function deleteItem(id){
- const x=items.find(i=>i.id===id);
- if(!x)return;
-
- if(!confirm('"'+x.name+'" এবং এই Type-এর Map Data Delete করতে চান?'))return;
-
- items=items.filter(i=>i.id!==id);
-
- const data=read(DATA_KEY,[]);
- const removedIds=data.filter(e=>e.typeId===id).map(e=>e.id);
- const kept=data.filter(e=>e.typeId!==id).map(e=>({
-  ...e,
-  sourceId:removedIds.includes(e.sourceId)?'':e.sourceId
- }));
-
- localStorage.setItem(DATA_KEY,JSON.stringify(kept));
- save();
- render();
- resetForm();
-}
-document.getElementById('itemForm').addEventListener('submit',ev=>{
- ev.preventDefault();
-
- const oldId=document.getElementById('itemId').value;
- const name=document.getElementById('itemName').value.trim();
- const icon=document.getElementById('itemIcon').value.trim();
- const color=document.getElementById('itemColor').value;
- const enabled=document.getElementById('itemEnabled').checked;
-
- if(!name||!icon){
-  alert('Item Name এবং Icon দিতে হবে');
-  return;
- }
-
- if(oldId){
-  const x=items.find(i=>i.id===oldId);
-  if(!x)return;
-  x.name=name;
-  x.icon=icon;
-  x.color=color;
-  x.enabled=enabled;
- }else{
-  items.push({
-   id:makeId(name),
-   name,
-   icon,
-   color,
-   enabled
-  });
- }
-
- save();
- render();
- resetForm();
- alert('Map Settings Saved Successfully');
-});
-
-load();
-loadMapMode();
+renderTypes();
+renderConn();
 </script>
 
 </body>
