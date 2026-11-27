@@ -1,263 +1,1182 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Network Map | ONE ONLINE</title>
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{--bg:#0b1220;--panel:#111c2e;--panel2:#172338;--text:#e8f0fc;--muted:#91a3bd;--line:#293950;--green:#16a879;--blue:#3987ff;--danger:#ef5968}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
-.top{padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.brand b{font-size:18px}.brand small{display:block;color:var(--muted);margin-top:3px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}button,a.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:700;cursor:pointer;text-decoration:none;background:var(--panel2);color:var(--text)}
-button.primary{background:var(--green);color:white}button.blue{background:var(--blue);color:white}button.danger{background:#54232d;color:#ffdce0}
-.stats{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}.stat{background:var(--panel);border:1px solid var(--line);padding:8px 13px;border-radius:10px;color:var(--muted);font-size:13px}.stat b{color:var(--text);margin-left:5px}
-.toolbar{padding:0 16px 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar select,.toolbar input{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px;border-radius:8px}
-#map{height:calc(100vh - 190px);min-height:430px;background:#111c2e}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#111c2e;color:#e8f0fc}.leaflet-popup-content{margin:12px}
-.marker{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid white;box-shadow:0 2px 9px #0008}
-.marker span{transform:rotate(45deg);font-size:17px}
-.wire{stroke-dasharray:2 12;stroke-linecap:round;animation:wireflow 1.1s linear infinite}
-@keyframes wireflow{to{stroke-dashoffset:-28}}
-.wire.static{animation:none}
-.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:15px;z-index:9999}.modal.show{display:flex}
-.dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:#111c2e;border:1px solid #34445b;border-radius:15px;padding:18px;box-shadow:0 20px 70px #0009}
-.dialog h3{margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}.field input,.field select,.field textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0b1423;color:var(--text)}.dialogfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
-.note{color:var(--muted);font-size:12px;line-height:1.5}.wirelegend{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:12px}.wirelegend i{display:inline-block;width:35px;border-top:3px dotted #18d49a}
-@media(max-width:650px){#map{height:calc(100vh - 245px);min-height:380px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}}
+:root{
+ --bg:#080f1c;
+ --panel:#111c2e;
+ --panel2:#17243a;
+ --panel3:#1d2c43;
+ --text:#e8f0fc;
+ --muted:#91a2bb;
+ --line:#293a52;
+ --primary:#10b981;
+ --primary2:#087f5b;
+ --danger:#fb626b;
+ --shadow:0 8px 28px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+ font-family:Inter,Arial,sans-serif;
+ background:var(--bg);color:var(--text);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{
+ height:100dvh;width:100%;
+ display:flex;flex-direction:column;
+ overflow:hidden;
+}
+
+/* HEADER */
+.header{
+ height:62px;flex-shrink:0;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 17px;background:#101b2d;
+ border-bottom:1px solid var(--line);
+ z-index:500;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-icon{
+ width:39px;height:39px;border-radius:12px;
+ background:#123b35;border:1px solid #226b55;
+ display:grid;place-items:center;font-size:20px;
+}
+.brand-name{font-size:14px;font-weight:800;white-space:nowrap}
+.brand-sub{font-size:9px;color:var(--muted);margin-top:3px}
+.header-actions{display:flex;align-items:center;gap:7px}
+.icon-btn{
+ width:37px;height:37px;border-radius:10px;
+ border:1px solid #30435c;background:#1a2a40;
+ color:#dce8f7;font-size:17px;
+ display:grid;place-items:center;
+}
+.icon-btn:hover{background:#263a55}
+.primary-btn{
+ border:0;background:var(--primary2);color:#fff;
+ padding:10px 13px;border-radius:9px;
+ font-size:11px;font-weight:800;
+}
+.primary-btn:hover{background:#09976c}
+
+/* STATS */
+.stats{
+ flex-shrink:0;display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:9px;padding:10px 14px;
+ background:#0d1727;
+ border-bottom:1px solid var(--line);
+}
+.stat{
+ padding:9px 11px;border:1px solid var(--line);
+ background:#142136;border-radius:10px;
+ min-width:0;
+}
+.stat-label{font-size:9px;color:var(--muted);font-weight:700}
+.stat-value{font-size:19px;font-weight:800;margin-top:5px}
+.stat:nth-child(1) .stat-value{color:#5ce5b6}
+.stat:nth-child(2) .stat-value{color:#63a9ff}
+.stat:nth-child(3) .stat-value{color:#f2b75b}
+.stat:nth-child(4) .stat-value{color:#c59cff}
+
+/* TOOLBAR */
+.toolbar{
+ flex-shrink:0;display:flex;gap:8px;
+ align-items:center;padding:9px 14px;
+ background:#101b2d;border-bottom:1px solid var(--line);
+}
+.search-wrap{flex:1;position:relative;min-width:0}
+.search-wrap span{
+ position:absolute;left:11px;top:50%;
+ transform:translateY(-50%);color:#8295ad;
+}
+.search-wrap input{
+ width:100%;height:37px;
+ border:1px solid #34465e;border-radius:9px;
+ background:#0b1728;color:#e8f0fc;
+ padding:0 10px 0 33px;outline:none;font-size:11px;
+}
+.search-wrap input:focus{border-color:var(--primary)}
+.filter-select{
+ height:37px;max-width:145px;
+ border:1px solid #34465e;border-radius:9px;
+ background:#17243a;color:#e8f0fc;
+ padding:0 9px;font-size:10px;outline:none;
+}
+
+/* MAP AREA */
+.map-wrap{flex:1;min-height:0;position:relative;background:#101b2b}
+#map{width:100%;height:100%;z-index:1}
+.leaflet-container{background:#0b1728;font-family:Inter,Arial,sans-serif}
+.leaflet-control-zoom a{
+ background:#142136!important;color:#e8f0fc!important;
+ border-color:#34465e!important;
+}
+.leaflet-control-attribution{font-size:8px!important}
+
+/* MAP FLOAT BUTTONS */
+.map-controls{
+ position:absolute;right:12px;top:12px;
+ z-index:400;display:flex;flex-direction:column;gap:8px;
+}
+.map-control{
+ width:40px;height:40px;border-radius:11px;
+ border:1px solid #40536d;
+ background:#142136;color:#eaf3ff;
+ box-shadow:var(--shadow);font-size:17px;
+ display:grid;place-items:center;
+}
+.map-control:active{background:#087f5b}
+.map-mode-label{
+ position:absolute;left:12px;top:12px;
+ z-index:400;background:#142136eF;
+ border:1px solid #40536d;border-radius:8px;
+ padding:8px 10px;font-size:10px;font-weight:800;
+ color:#cce8df;pointer-events:none;
+}
+.map-bottom-info{
+ position:absolute;left:12px;bottom:12px;
+ z-index:400;padding:8px 10px;
+ border:1px solid #40536d;border-radius:8px;
+ background:#142136eF;color:#b9c9dc;
+ font-size:9px;pointer-events:none;
+}
+
+/* CUSTOM MARKERS */
+.custom-marker{
+ width:36px;height:36px;border-radius:50% 50% 50% 5px;
+ transform:rotate(-45deg);
+ border:2px solid #fff;
+ display:grid;place-items:center;
+ box-shadow:0 3px 12px #0008;
+}
+.custom-marker span{
+ transform:rotate(45deg);font-size:17px;
+ filter:drop-shadow(0 1px 1px #0004);
+}
+.marker-label{
+ background:#101c2d;color:#fff;
+ border:1px solid #42546b;border-radius:5px;
+ padding:3px 6px;font-size:9px;font-weight:800;
+ white-space:nowrap;
+}
+
+/* LIVE WIRES */
+.leaflet-overlay-pane path.wire{
+ stroke-dasharray:2 12;
+ stroke-linecap:round;
+ animation:wireFlow 1.1s linear infinite;
+}
+.leaflet-overlay-pane path.wire-static{animation:none}
+.leaflet-overlay-pane path.wire-solid{stroke-dasharray:none}
+@keyframes wireFlow{to{stroke-dashoffset:-28}}
+
+/* SIDE / BOTTOM NAV */
+.bottom-nav{
+ flex-shrink:0;height:58px;
+ background:#101b2d;border-top:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-around;
+ z-index:500;
+}
+.nav-btn{
+ flex:1;height:100%;border:0;background:transparent;
+ color:#8294ac;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:3px;
+ font-size:9px;font-weight:700;
+}
+.nav-btn span:first-child{font-size:19px}
+.nav-btn.active{color:#4de1b0}
+.nav-btn:active{background:#1c2b40}
+
+/* DRAWER */
+.drawer-overlay{
+ position:fixed;inset:0;background:#0009;
+ z-index:800;display:none;
+}
+.drawer-overlay.show{display:block}
+.drawer{
+ position:absolute;top:0;right:0;
+ width:min(360px,88vw);height:100%;
+ background:#111c2e;border-left:1px solid var(--line);
+ box-shadow:var(--shadow);padding:18px;
+ overflow-y:auto;
+ transform:translateX(100%);transition:.25s;
+}
+.drawer-overlay.show .drawer{transform:translateX(0)}
+.drawer-head{
+ display:flex;align-items:center;justify-content:space-between;
+ margin-bottom:17px;
+}
+.drawer-head h3{font-size:16px;margin:0}
+.drawer-close{
+ border:1px solid #354860;background:#1b2a40;
+ color:#fff;border-radius:8px;width:32px;height:32px;
+}
+.drawer-section{
+ font-size:10px;color:#8fa2bd;font-weight:800;
+ margin:17px 0 9px;text-transform:uppercase;
+ letter-spacing:.6px;
+}
+.drawer-item{
+ width:100%;display:flex;align-items:center;gap:10px;
+ padding:12px;border-radius:9px;
+ background:#17243a;border:1px solid #2b3e56;
+ color:#e6effb;margin-bottom:7px;text-align:left;
+ font-size:11px;font-weight:700;
+}
+.drawer-item.active{border-color:#0eaa7b;background:#12342f}
+.drawer-item span:first-child{font-size:18px}
+
+/* MODALS */
+.modal-overlay{
+ position:fixed;inset:0;z-index:1000;
+ background:rgba(0,0,0,.78);
+ display:none;align-items:center;justify-content:center;
+ padding:14px;
+}
+.modal-overlay.show{display:flex}
+.modal{
+ width:100%;max-width:480px;max-height:90dvh;
+ overflow-y:auto;background:#142136;
+ border:1px solid #354961;border-radius:16px;
+ box-shadow:0 20px 70px #000a;padding:19px;
+}
+.modal-head{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;margin-bottom:17px;
+}
+.modal-head h3{font-size:16px;margin:0}
+.close-btn{
+ width:30px;height:30px;border-radius:8px;
+ border:1px solid #354961;background:#203149;color:#fff;
+}
+.field{margin-bottom:12px}
+.field label{
+ display:block;font-size:10px;font-weight:800;
+ color:#b8c8dc;margin-bottom:6px;
+}
+.field input,.field select,.field textarea{
+ width:100%;height:40px;padding:0 11px;
+ border:1px solid #354961;border-radius:8px;
+ background:#0b1728;color:#e8f0fc;
+ outline:none;font-size:11px;
+}
+.field textarea{height:70px;padding:10px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#10b981}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{
+ display:flex;gap:8px;justify-content:flex-end;
+ margin-top:17px;flex-wrap:wrap;
+}
+.btn{
+ border:1px solid transparent;border-radius:9px;
+ padding:10px 14px;font-size:11px;font-weight:800;
+}
+.btn-green{background:#087f5b;color:#fff}
+.btn-grey{background:#203149;border-color:#354961;color:#e1ebf8}
+.btn-red{background:#49232c;border-color:#72323d;color:#ffabb1}
+.help{
+ font-size:10px;color:#93a6be;
+ line-height:1.7;margin-top:7px;
+}
+.detail-row{
+ display:flex;justify-content:space-between;gap:15px;
+ border-bottom:1px solid #2b3d54;padding:10px 0;
+ font-size:11px;
+}
+.detail-row span:first-child{color:#91a2bb}
+.detail-row span:last-child{text-align:right;font-weight:700;word-break:break-word}
+
+/* TOAST */
+.toast{
+ position:fixed;bottom:76px;left:50%;
+ transform:translate(-50%,15px);
+ opacity:0;pointer-events:none;z-index:1500;
+ background:#173a31;color:#c8ffea;
+ border:1px solid #287c60;border-radius:10px;
+ padding:11px 16px;font-size:11px;font-weight:800;
+ box-shadow:var(--shadow);transition:.25s;
+ max-width:90%;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* CONNECTION INFO */
+.connection-info{
+ background:#0d1b2b;border:1px solid #30435b;
+ border-radius:9px;padding:10px;margin-top:12px;
+ font-size:10px;color:#b6c8dc;line-height:1.8;
+}
+
+/* MOBILE */
+@media(max-width:650px){
+ .header{height:56px;padding:0 10px}
+ .brand-icon{width:35px;height:35px}
+ .brand-name{font-size:12px}
+ .brand-sub{font-size:8px}
+ .header-actions{gap:5px}
+ .header-actions .primary-btn{padding:9px 10px;font-size:10px}
+ .icon-btn{width:34px;height:34px}
+ .stats{gap:6px;padding:8px}
+ .stat{padding:8px}
+ .stat-label{font-size:8px}
+ .stat-value{font-size:16px}
+ .toolbar{padding:8px;gap:6px}
+ .filter-select{max-width:112px;font-size:9px}
+ .search-wrap input{font-size:10px}
+ .map-controls{right:9px;top:55px}
+ .map-control{width:36px;height:36px}
+ .map-mode-label{top:9px;left:9px}
+ .map-bottom-info{bottom:9px;left:9px}
+ .bottom-nav{height:60px}
+ .modal-overlay{align-items:flex-end;padding:0}
+ .modal{
+  max-width:none;border-radius:18px 18px 0 0;
+  max-height:88dvh;padding:18px 16px 25px;
+  border-bottom:0;
+ }
+ .modal-head h3{font-size:15px}
+ .two-col{gap:8px}
+ .modal-actions button{flex:1}
+}
+@media(min-width:651px){
+ .bottom-nav{height:54px}
+}
 </style>
 </head>
+
 <body>
-<header class="top">
- <div class="brand"><b>ONE ONLINE | NETWORK MAP</b><small>Network location and live connection manager</small></div>
- <div class="actions">
-  <button class="primary" onclick="openAdd()">＋ Add Location</button>
-  <button class="blue" onclick="startConnect()">↔ Connect Box / Customer</button>
-  <a class="btn" href="setting.html">⚙ Map Settings</a>
+<div class="app">
+
+<header class="header">
+ <div class="brand">
+  <div class="brand-icon">🗺️</div>
+  <div>
+   <div class="brand-name">ONE ONLINE</div>
+   <div class="brand-sub">NETWORK MANAGEMENT MAP</div>
+  </div>
+ </div>
+ <div class="header-actions">
+  <button class="icon-btn" onclick="openDrawer()" title="Menu">☰</button>
+  <button class="primary-btn" onclick="openLocationModal()">＋ Add</button>
  </div>
 </header>
-<div class="stats" id="stats"></div>
-<div class="toolbar">
- <select id="viewSelect" onchange="changeView(this.value)">
-  <option value="road">Road</option>
-  <option value="satellite">Satellite</option>
-  <option value="hybrid">Hybrid</option>
-  <option value="network">Network</option>
- </select>
- <select id="filterType" onchange="renderMarkers()"><option value="all">All Locations</option></select>
- <span class="wirelegend"><i></i> Animated live connection</span>
- <span class="note" id="connectHint"></span>
+
+<div class="stats">
+ <div class="stat"><div class="stat-label">TOTAL LOCATIONS</div><div class="stat-value" id="totalCount">0</div></div>
+ <div class="stat"><div class="stat-label">MAIN / SUB BOX</div><div class="stat-value" id="boxCount">0</div></div>
+ <div class="stat"><div class="stat-label">POLES</div><div class="stat-value" id="poleCount">0</div></div>
+ <div class="stat"><div class="stat-label">CUSTOMERS</div><div class="stat-value" id="customerCount">0</div></div>
 </div>
-<div id="map"></div>
 
-<div class="modal" id="itemModal"><div class="dialog">
- <h3 id="itemTitle">Add Location</h3>
- <div class="formgrid">
-  <div class="field"><label>Location Type</label><select id="itemType"></select></div>
-  <div class="field"><label>Location Name</label><input id="itemName" placeholder="e.g. Main Box 01"></div>
-  <div class="field"><label>Latitude</label><input id="itemLat" type="number" step="any" placeholder="Click map to set"></div>
-  <div class="field"><label>Longitude</label><input id="itemLng" type="number" step="any" placeholder="Click map to set"></div>
-  <div class="field"><label>Location Number</label><input id="itemNumber" placeholder="Optional"></div>
-  <div class="field"><label>IP / Fiber Code</label><input id="itemCode" placeholder="Optional"></div>
-  <div class="field full"><label>Address / Note</label><textarea id="itemNote" rows="2"></textarea></div>
+<div class="toolbar">
+ <div class="search-wrap">
+  <span>⌕</span>
+  <input id="searchInput" placeholder="Search location..." oninput="drawMarkers()">
  </div>
- <p class="note">Latitude/Longitude লিখুন অথবা ফর্ম খোলা রেখে ম্যাপে ক্লিক করে লোকেশন বেছে নিন।</p>
- <div class="dialogfoot"><button onclick="closeModal('itemModal')">Cancel</button><button class="primary" onclick="saveItem()">Save Location</button></div>
-</div></div>
+ <select class="filter-select" id="typeFilter" onchange="drawMarkers()">
+  <option value="all">All Locations</option>
+ </select>
+ <button class="icon-btn" onclick="fitAll()" title="Fit all">⛶</button>
+</div>
 
-<div class="modal" id="connectModal"><div class="dialog">
- <h3>Connect Two Locations</h3>
- <div class="formgrid">
-  <div class="field full"><label>From</label><select id="fromLoc"></select></div>
-  <div class="field full"><label>To</label><select id="toLoc"></select></div>
-  <div class="field"><label>Connection Type</label><select id="wireType"><option>Fiber</option><option>Cable</option><option>Wireless</option><option>Direct Link</option></select></div>
-  <div class="field"><label>Connection Name</label><input id="wireName" placeholder="Optional"></div>
+<div class="map-wrap">
+ <div id="map"></div>
+ <div class="map-mode-label" id="mapModeLabel">🗺️ ROAD MAP</div>
+ <div class="map-controls">
+  <button class="map-control" onclick="zoomIn()">＋</button>
+  <button class="map-control" onclick="zoomOut()">−</button>
+  <button class="map-control" onclick="fitAll()">⛶</button>
+  <button class="map-control" onclick="openViewMenu()">🌍</button>
  </div>
- <p class="note">যেকোনো দুইটি আলাদা Location সরাসরি connect করতে পারবেন। Box-to-Box, Box-to-Pole, Pole-to-Customer—সবই সমর্থিত।</p>
- <div class="dialogfoot"><button onclick="closeModal('connectModal')">Cancel</button><button class="primary" onclick="saveConnection()">Create Connection</button></div>
-</div></div>
+ <div class="map-bottom-info" id="mapInfo">Tap + Add to create a location</div>
+</div>
 
-<div class="modal" id="infoModal"><div class="dialog">
- <h3 id="infoTitle">Location</h3><div id="infoBody"></div>
- <div class="dialogfoot" style="justify-content:space-between"><button class="danger" onclick="deleteCurrent()">Delete</button><div><button onclick="closeModal('infoModal')">Close</button> <button class="primary" onclick="editCurrent()">Edit</button></div></div>
-</div></div>
+<nav class="bottom-nav">
+ <button class="nav-btn active" onclick="setNav(this,'map')"><span>🗺️</span><span>Map</span></button>
+ <button class="nav-btn" onclick="openLocationModal()"><span>📍</span><span>Add Location</span></button>
+ <button class="nav-btn" onclick="openConnectModal()"><span>🔗</span><span>Connect</span></button>
+ <button class="nav-btn" onclick="openDrawer()"><span>⚙️</span><span>More</span></button>
+</nav>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this)closeDrawer()">
+ <div class="drawer">
+  <div class="drawer-head">
+   <h3>Map Menu</h3>
+   <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+
+  <div class="drawer-section">Map Display</div>
+  <button class="drawer-item" onclick="changeView('road')"><span>🗺️</span>Road Map</button>
+  <button class="drawer-item" onclick="changeView('satellite')"><span>🛰️</span>Satellite</button>
+  <button class="drawer-item" onclick="changeView('hybrid')"><span>🌍</span>Hybrid</button>
+  <button class="drawer-item" onclick="changeView('network')"><span>📡</span>Network Only</button>
+
+  <div class="drawer-section">Network Management</div>
+  <button class="drawer-item" onclick="closeDrawer();openLocationModal()"><span>📍</span>Add New Location</button>
+  <button class="drawer-item" onclick="closeDrawer();openConnectModal()"><span>🔗</span>Create Connection</button>
+  <button class="drawer-item" onclick="closeDrawer();openConnectionList()"><span>〰️</span>Connection List</button>
+
+  <div class="drawer-section">Settings</div>
+  <button class="drawer-item" onclick="location.href='setting.html'"><span>⚙️</span>Map Settings</button>
+  <button class="drawer-item" onclick="closeDrawer();fitAll()"><span>⛶</span>Fit All Locations</button>
+ </div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div class="modal-overlay" id="locationModal">
+ <div class="modal">
+  <div class="modal-head">
+   <h3 id="locationModalTitle">＋ Add Location</h3>
+   <button class="close-btn" onclick="closeModal('locationModal')">✕</button>
+  </div>
+
+  <input type="hidden" id="editLocationId">
+
+  <div class="field">
+   <label>Location Type *</label>
+   <select id="locationType"></select>
+  </div>
+
+  <div class="field">
+   <label>Location Name *</label>
+   <input id="locationName" placeholder="Enter location name">
+  </div>
+
+  <div class="two-col">
+   <div class="field">
+    <label>Latitude *</label>
+    <input id="locationLat" type="number" step="any" placeholder="23.8103">
+   </div>
+   <div class="field">
+    <label>Longitude *</label>
+    <input id="locationLng" type="number" step="any" placeholder="90.4125">
+   </div>
+  </div>
+
+  <div class="field">
+   <label>Location Number / Code</label>
+   <input id="locationNumber" placeholder="Example: LOC-001">
+  </div>
+
+  <div class="field">
+   <label>IP / Fiber Code</label>
+   <input id="locationCode" placeholder="IP or Fiber Code">
+  </div>
+
+  <div class="field">
+   <label>Address / Note</label>
+   <textarea id="locationNote" placeholder="Write address or note..."></textarea>
+  </div>
+
+  <div class="help">💡 Latitude ও Longitude লিখতে পারো, অথবা এই ফর্ম খোলা অবস্থায় Map-এ ট্যাপ করে Location নির্বাচন করতে পারো।</div>
+
+  <div class="modal-actions">
+   <button class="btn btn-grey" onclick="closeModal('locationModal')">Cancel</button>
+   <button class="btn btn-green" onclick="saveLocation()">Save Location</button>
+  </div>
+ </div>
+</div>
+
+<!-- CONNECT MODAL -->
+<div class="modal-overlay" id="connectModal">
+ <div class="modal">
+  <div class="modal-head">
+   <h3>🔗 Create Connection</h3>
+   <button class="close-btn" onclick="closeModal('connectModal')">✕</button>
+  </div>
+
+  <div class="field">
+   <label>From Location *</label>
+   <select id="connectFrom"></select>
+  </div>
+  <div class="field">
+   <label>To Location *</label>
+   <select id="connectTo"></select>
+  </div>
+  <div class="field">
+   <label>Connection Type</label>
+   <select id="connectType"></select>
+  </div>
+  <div class="field">
+   <label>Connection Name (Optional)</label>
+   <input id="connectName" placeholder="Example: Main Fiber Line">
+  </div>
+  <div class="help">
+   Main Box → Sub Box → Pole → Customer: প্রতিটি অংশ আলাদাভাবে Connect করো। চাইলে যেকোনো দুটি Box-এর মধ্যেও Direct Connection করতে পারবে।
+  </div>
+  <div class="modal-actions">
+   <button class="btn btn-grey" onclick="closeModal('connectModal')">Cancel</button>
+   <button class="btn btn-green" onclick="saveConnection()">Create Connection</button>
+  </div>
+ </div>
+</div>
+
+<!-- DETAILS MODAL -->
+<div class="modal-overlay" id="detailModal">
+ <div class="modal">
+  <div class="modal-head">
+   <h3>📍 Location Details</h3>
+   <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
+  </div>
+  <div id="detailContent"></div>
+  <div class="modal-actions">
+   <button class="btn btn-red" onclick="deleteCurrentLocation()">Delete</button>
+   <button class="btn btn-grey" onclick="closeModal('detailModal')">Close</button>
+   <button class="btn btn-green" onclick="editCurrentLocation()">Edit</button>
+  </div>
+ </div>
+</div>
+
+<!-- CONNECTION LIST MODAL -->
+<div class="modal-overlay" id="connectionsModal">
+ <div class="modal">
+  <div class="modal-head">
+   <h3>〰️ Network Connections</h3>
+   <button class="close-btn" onclick="closeModal('connectionsModal')">✕</button>
+  </div>
+  <div id="connectionList"></div>
+  <div class="modal-actions">
+   <button class="btn btn-grey" onclick="closeModal('connectionsModal')">Close</button>
+   <button class="btn btn-green" onclick="closeModal('connectionsModal');openConnectModal()">＋ New Connection</button>
+  </div>
+ </div>
+</div>
+
+<!-- VIEW MENU MODAL -->
+<div class="modal-overlay" id="viewModal">
+ <div class="modal">
+  <div class="modal-head">
+   <h3>🌍 Select Map View</h3>
+   <button class="close-btn" onclick="closeModal('viewModal')">✕</button>
+  </div>
+  <button class="drawer-item" onclick="changeView('road');closeModal('viewModal')">🗺️ Road Map</button>
+  <button class="drawer-item" onclick="changeView('satellite');closeModal('viewModal')">🛰️ Satellite</button>
+  <button class="drawer-item" onclick="changeView('hybrid');closeModal('viewModal')">🌍 Hybrid</button>
+  <button class="drawer-item" onclick="changeView('network');closeModal('viewModal')">📡 Network Only</button>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const K_ITEMS='one_online_map_items_v1',K_DATA='one_online_map_data_v1',K_VIEW='one_online_map_view_v1',K_CT='one_online_connection_types_v1';
-const defaults=[
- {id:'mainbox',name:'Main Box',icon:'🗄️',color:'#e3a329',enabled:true},
- {id:'subbox',name:'Sub Box',icon:'📦',color:'#9b72e8',enabled:true},
- {id:'pole',name:'Pole',icon:'🗼',color:'#2797e8',enabled:true},
- {id:'customer',name:'Customer',icon:'🏠',color:'#19ad7b',enabled:true}
+/* =====================================
+   ONE ONLINE NETWORK MAP
+   Mobile-first version
+===================================== */
+
+const K_ITEMS='one_online_map_items_v1';
+const K_DATA='one_online_map_data_v1';
+const K_VIEW='one_online_map_view_v1';
+const K_TYPES='one_online_map_types_v1';
+const K_CONNECTION_TYPES='one_online_connection_types_v1';
+const K_WIRE='one_online_map_wire_settings_v1';
+
+const DEFAULT_TYPES=[
+ {id:'main_box',name:'Main Box',icon:'🗄️',color:'#e74c3c',enabled:true},
+ {id:'sub_box',name:'Sub Box',icon:'📦',color:'#2878d0',enabled:true},
+ {id:'pole',name:'Pole',icon:'🗼',color:'#e89b21',enabled:true},
+ {id:'customer',name:'Customer',icon:'🏠',color:'#12a66a',enabled:true}
 ];
-function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
-let types=read(K_ITEMS,defaults),db=read(K_DATA,{items:[],connections:[]});
-if(!Array.isArray(db.items))db.items=db.locations||[];
-if(!Array.isArray(db.connections))db.connections=[];
-db.items=db.items.map(x=>({...x,lat:Number(x.lat??x.latitude),lng:Number(x.lng??x.longitude),typeId:x.typeId||x.type||'customer',fields:x.fields||{}}));
-let currentId=null,connectMode=false,firstConnect=null,adding=false;
-const map=L.map('map').setView([22.3569,91.7832],13);
-let baseLayers={},activeBase=null,markers=[],lines=[];
-baseLayers.road=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-baseLayers.satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
-baseLayers.hybrid=L.layerGroup([
- baseLayers.satellite,
- L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Labels © Esri'})
-]);
-function save(){localStorage.setItem(K_DATA,JSON.stringify(db))}
-function typeOf(id){return types.find(t=>t.id===id)||{name:id,icon:'📍',color:'#888',enabled:true}}
-function itemName(id){return db.items.find(x=>x.id===id)?.name||'Unknown'}
-function point(x){return [Number(x.lat),Number(x.lng)]}
-function iconFor(x){
- let t=typeOf(x.typeId);
- return L.divIcon({className:'',html:`<div class="marker" style="background:${t.color}"><span>${t.icon||'📍'}</span></div>`,iconSize:[36,36],iconAnchor:[18,34],popupAnchor:[0,-32]});
+
+const DEFAULT_CONNECTIONS=[
+ {id:'fiber',name:'Fiber',color:'#19d69a',enabled:true},
+ {id:'cable',name:'Cable',color:'#2878d0',enabled:true},
+ {id:'wireless',name:'Wireless',color:'#e6a23c',enabled:true},
+ {id:'direct',name:'Direct Link',color:'#a855f7',enabled:true}
+];
+
+let items=[];
+let connections=[];
+let map;
+let markerLayer;
+let lineLayer;
+let tileLayers={};
+let currentLocationId=null;
+let addingLocation=false;
+let currentView='road';
+
+function read(key,fallback){
+ try{
+  const raw=localStorage.getItem(key);
+  return raw===null?fallback:JSON.parse(raw);
+ }catch(e){return fallback}
 }
-function clearMap(){markers.forEach(m=>map.removeLayer(m));lines.forEach(l=>map.removeLayer(l));markers=[];lines=[]}
-function draw(){
- clearMap();
- let visible=db.items.filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng)&&typeOf(x.typeId).enabled!==false);
- let filt=document.getElementById('filterType').value;
- visible.filter(x=>filt==='all'||x.typeId===filt).forEach(x=>{
-  let m=L.marker(point(x),{icon:iconFor(x),draggable:true}).addTo(map);
-  m.on('click',()=>showInfo(x.id));
-  m.on('dragend',e=>{let p=e.target.getLatLng();x.lat=p.lat;x.lng=p.lng;save();drawLines()});
-  markers.push(m);
- });
- drawLines();updateStats();
+function write(key,value){
+ try{
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ }catch(e){
+  showToast('Storage error! Data could not be saved.');
+  return false;
+ }
 }
-function drawLines(){
- lines.forEach(l=>map.removeLayer(l));lines=[];
- const cfg=read('one_online_map_wire_settings_v1',{color:'#19d69a',width:4,speed:1.1,animated:true,opacity:.95});
- const byId=id=>db.items.find(x=>x.id===id);
- db.connections.forEach(c=>{
-  let a=byId(c.from||c.sourceId),b=byId(c.to||c.targetId);
-  if(!a||!b)return;
-  let l=L.polyline([point(a),point(b)],{
-   color:c.color||cfg.color,weight:Number(c.width||cfg.width),
-   opacity:Number(cfg.opacity),className:cfg.animated?'wire':'wire static'
-  }).addTo(map);
-  l.bindTooltip(`${c.name||c.type||'Connection'}: ${a.name} → ${b.name}`);
-  lines.push(l);
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+function uid(prefix='id'){
+ return prefix+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+}
+function showToast(message){
+ const el=document.getElementById('toast');
+ el.textContent=message;
+ el.classList.add('show');
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+}
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function openDrawer(){document.getElementById('drawerOverlay').classList.add('show')}
+function closeDrawer(){document.getElementById('drawerOverlay').classList.remove('show')}
+function setNav(btn){
+ document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+}
+
+/* LOAD DATA WITH OLD DATA COMPATIBILITY */
+function loadData(){
+ const raw=read(K_DATA,{});
+ const separateItems=read(K_ITEMS,[]);
+
+ if(Array.isArray(raw)){
+  connections=raw;
+ }else{
+  connections=Array.isArray(raw.connections)?raw.connections:[];
+ }
+
+ if(Array.isArray(separateItems)&&separateItems.length){
+  items=separateItems;
+ }else if(!Array.isArray(separateItems)&&Array.isArray(raw.items)){
+  items=raw.items;
+ }else{
+  items=Array.isArray(raw.items)?raw.items:[];
+ }
+
+ items=items.filter(x=>x&&x.id);
+ connections=connections.filter(x=>x&&x.from&&x.to);
+}
+function saveData(){
+ const ok1=write(K_ITEMS,items);
+ const ok2=write(K_DATA,{items,connections});
+ updateStats();
+ return ok1&&ok2;
+}
+
+/* SETTINGS */
+function getTypes(){
+ const v=read(K_TYPES,null);
+ return Array.isArray(v)&&v.length?v:DEFAULT_TYPES;
+}
+function getConnectionTypes(){
+ const v=read(K_CONNECTION_TYPES,null);
+ return Array.isArray(v)&&v.length?v:DEFAULT_CONNECTIONS;
+}
+function getWireSettings(){
+ return{
+  color:'#19d69a',width:4,opacity:.95,
+  speed:1.1,animated:true,dotted:true,
+  ...read(K_WIRE,{})
+ };
+}
+function typeOf(id){
+ return getTypes().find(x=>x.id===id||x.name===id)||{
+  id,name:id||'Location',icon:'📍',color:'#10b981',enabled:true
+ };
+}
+function connectionTypeOf(name){
+ return getConnectionTypes().find(x=>x.name===name||x.id===name);
+}
+
+/* MAP INIT */
+function initMap(){
+ map=L.map('map',{zoomControl:false}).setView([23.8103,90.4125],12);
+
+ tileLayers.road=L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom:20,attribution:'© OpenStreetMap'}
+ );
+
+ tileLayers.satellite=L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {maxZoom:20,attribution:'Tiles © Esri'}
+ );
+
+ tileLayers.hybrid=L.layerGroup([
+  tileLayers.satellite,
+  L.tileLayer(
+   'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+   {maxZoom:20}
+  )
+ ]);
+
+ markerLayer=L.layerGroup().addTo(map);
+ lineLayer=L.layerGroup().addTo(map);
+
+ currentView=read(K_VIEW,'road');
+ applyView(currentView,false);
+
+ map.on('click',function(e){
+  if(addingLocation){
+   document.getElementById('locationLat').value=e.latlng.lat.toFixed(7);
+   document.getElementById('locationLng').value=e.latlng.lng.toFixed(7);
+   showToast('Map coordinates selected');
+  }
  });
- db.items.forEach(x=>{
-  if(!x.sourceId)return;
-  let exists=db.connections.some(c=>(c.from===x.sourceId&&c.to===x.id)||(c.from===x.id&&c.to===x.sourceId));
-  if(exists)return;
-  let a=byId(x.sourceId);if(!a)return;
-  let l=L.polyline([point(a),point(x)],{
-   color:cfg.color,weight:cfg.width,opacity:cfg.opacity,
-   className:cfg.animated?'wire':'wire static'
-  }).addTo(map);
-  lines.push(l);
+}
+function applyView(view){
+ Object.values(tileLayers).forEach(layer=>{
+  if(map.hasLayer(layer))map.removeLayer(layer);
  });
+
+ if(view==='road')tileLayers.road.addTo(map);
+ if(view==='satellite')tileLayers.satellite.addTo(map);
+ if(view==='hybrid')tileLayers.hybrid.addTo(map);
+
+ currentView=view;
+ const labels={
+  road:'🗺️ ROAD MAP',
+  satellite:'🛰️ SATELLITE',
+  hybrid:'🌍 HYBRID',
+  network:'📡 NETWORK ONLY'
+ };
+ document.getElementById('mapModeLabel').textContent=labels[view]||'MAP';
+ map.invalidateSize();
+}
+function changeView(view){
+ if(!['road','satellite','hybrid','network'].includes(view))return;
+ currentView=view;
+ write(K_VIEW,view);
+ applyView(view);
+ closeDrawer();
+ showToast('Map view changed');
+}
+function openViewMenu(){openModal('viewModal')}
+function zoomIn(){map.zoomIn()}
+function zoomOut(){map.zoomOut()}
+
+/* MARKERS */
+function makeIcon(item){
+ const t=typeOf(item.typeId);
+ const icon=item.icon||t.icon||'📍';
+ const color=item.color||t.color||'#10b981';
+
+ return L.divIcon({
+  className:'',
+  html:`<div class="custom-marker" style="background:${escapeHTML(color)}"><span>${escapeHTML(icon)}</span></div>`,
+  iconSize:[36,36],
+  iconAnchor:[18,36],
+  popupAnchor:[0,-35]
+ });
+}
+function drawMarkers(){
+ if(!map)return;
+ markerLayer.clearLayers();
+
+ const q=document.getElementById('searchInput').value.toLowerCase().trim();
+ const filter=document.getElementById('typeFilter').value;
+
+ items.forEach(item=>{
+  const t=typeOf(item.typeId);
+  const hay=[item.name,item.locationNumber,item.code,item.note,t.name].join(' ').toLowerCase();
+
+  if(q&&!hay.includes(q))return;
+  if(filter!=='all'&&item.typeId!==filter)return;
+
+  const marker=L.marker([Number(item.lat),Number(item.lng)],{
+   icon:makeIcon(item),draggable:true
+  });
+
+  marker.bindTooltip(escapeHTML(item.name),{
+   permanent:false,direction:'top',className:'marker-label'
+  });
+
+  marker.on('click',()=>showDetails(item.id));
+
+  marker.on('dragend',e=>{
+   const pos=e.target.getLatLng();
+   const found=items.find(x=>x.id===item.id);
+   if(!found)return;
+   found.lat=pos.lat;
+   found.lng=pos.lng;
+   saveData();
+   drawLines();
+   showToast('Location moved and saved');
+  });
+
+  marker.addTo(markerLayer);
+ });
+ updateStats();
+}
+function renderTypeOptions(){
+ const types=getTypes();
+ const filter=document.getElementById('typeFilter');
+ const old=filter.value;
+
+ filter.innerHTML='<option value="all">All Locations</option>'+
+ types.map(t=>`<option value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</option>`).join('');
+
+ if([...filter.options].some(o=>o.value===old))filter.value=old;
+
+ const select=document.getElementById('locationType');
+ select.innerHTML=types.filter(t=>t.enabled!==false)
+  .map(t=>`<option value="${escapeHTML(t.id)}">${escapeHTML(t.icon||'📍')} ${escapeHTML(t.name)}</option>`).join('');
 }
 function updateStats(){
- let html=`<div class="stat">Total Locations <b>${db.items.length}</b></div><div class="stat">Connections <b>${db.connections.length}</b></div>`;
- types.forEach(t=>html+=`<div class="stat">${t.icon||'📍'} ${t.name} <b>${db.items.filter(x=>x.typeId===t.id).length}</b></div>`);
- document.getElementById('stats').innerHTML=html;
+ document.getElementById('totalCount').textContent=items.length;
+
+ let boxes=0,poles=0,customers=0;
+ items.forEach(i=>{
+  const name=typeOf(i.typeId).name.toLowerCase();
+  if(name.includes('box'))boxes++;
+  if(name.includes('pole'))poles++;
+  if(name.includes('customer'))customers++;
+ });
+
+ document.getElementById('boxCount').textContent=boxes;
+ document.getElementById('poleCount').textContent=poles;
+ document.getElementById('customerCount').textContent=customers;
+ document.getElementById('mapInfo').textContent=
+  items.length+' Locations · '+connections.length+' Connections';
 }
-function fillTypes(){
- let sel=document.getElementById('itemType');
- sel.innerHTML=types.filter(t=>t.enabled!==false).map(t=>`<option value="${esc(t.id)}">${esc(t.icon||'📍')} ${esc(t.name)}</option>`).join('');
- let f=document.getElementById('filterType'),old=f.value;
- f.innerHTML='<option value="all">All Locations</option>'+types.filter(t=>t.enabled!==false).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
- f.value=old||'all';
+
+/* CONNECTION LINES */
+function drawLines(){
+ if(!map)return;
+ lineLayer.clearLayers();
+
+ const cfg=getWireSettings();
+
+ connections.forEach(c=>{
+  const a=items.find(x=>x.id===c.from);
+  const b=items.find(x=>x.id===c.to);
+  if(!a||!b)return;
+
+  const ct=connectionTypeOf(c.type);
+  const color=c.color||ct?.color||cfg.color||'#19d69a';
+  const width=Number(c.width||cfg.width||4);
+
+  const classes=[
+   cfg.dotted===false?'wire-solid':'wire',
+   cfg.animated===false?'wire-static':''
+  ].filter(Boolean).join(' ');
+
+  const line=L.polyline([
+   [Number(a.lat),Number(a.lng)],
+   [Number(b.lat),Number(b.lng)]
+  ],{
+   color,
+   weight:width,
+   opacity:Number(cfg.opacity??.95),
+   className:classes,
+   lineCap:'round'
+  });
+
+  const typeName=c.type||'Connection';
+  const popup=`
+   <div style="color:#182338;min-width:130px">
+    <b>${escapeHTML(c.name||typeName)}</b><br>
+    <small>${escapeHTML(a.name)} → ${escapeHTML(b.name)}</small><br>
+    <small>${escapeHTML(typeName)}</small>
+   </div>
+  `;
+  line.bindPopup(popup);
+  line.addTo(lineLayer);
+ });
 }
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function openAdd(){
- adding=true;currentId=null;
- document.getElementById('itemTitle').textContent='Add Location';
- document.getElementById('itemName').value='';
- document.getElementById('itemLat').value='';
- document.getElementById('itemLng').value='';
- document.getElementById('itemNumber').value='';
- document.getElementById('itemCode').value='';
- document.getElementById('itemNote').value='';
- fillTypes();document.getElementById('itemModal').classList.add('show');
+
+/* LOCATION FORM */
+function openLocationModal(){
+ renderTypeOptions();
+
+ if(!document.getElementById('locationType').options.length){
+  showToast('First add a Location Type in Map Settings');
+  return;
+ }
+
+ addingLocation=true;
+ document.getElementById('locationModalTitle').textContent='＋ Add Location';
+ document.getElementById('editLocationId').value='';
+ document.getElementById('locationName').value='';
+ document.getElementById('locationLat').value='';
+ document.getElementById('locationLng').value='';
+ document.getElementById('locationNumber').value='';
+ document.getElementById('locationCode').value='';
+ document.getElementById('locationNote').value='';
+ openModal('locationModal');
+ setNav(document.querySelectorAll('.nav-btn')[1]);
 }
-function closeModal(id){document.getElementById(id).classList.remove('show');if(id==='itemModal')adding=false}
-function saveItem(){
- let name=document.getElementById('itemName').value.trim();
- let lat=Number(document.getElementById('itemLat').value),lng=Number(document.getElementById('itemLng').value);
- if(!name)return alert('Location name দিন');
- if(!Number.isFinite(lat)||!Number.isFinite(lng))return alert('Map-এ click করে অথবা coordinate দিয়ে location দিন');
- let old=db.items.find(x=>x.id===currentId);
- let obj={...(old||{}),id:currentId||('loc_'+Date.now()),typeId:document.getElementById('itemType').value,name,lat,lng,locationNumber:document.getElementById('itemNumber').value,fields:{...(old?.fields||{}),code:document.getElementById('itemCode').value,note:document.getElementById('itemNote').value}};
- if(old)Object.assign(old,obj);else db.items.push(obj);
- save();closeModal('itemModal');draw();
+function saveLocation(){
+ const id=document.getElementById('editLocationId').value;
+ const typeId=document.getElementById('locationType').value;
+ const name=document.getElementById('locationName').value.trim();
+ const lat=Number(document.getElementById('locationLat').value);
+ const lng=Number(document.getElementById('locationLng').value);
+
+ if(!name){showToast('Enter location name');return}
+ if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180){
+  showToast('Enter valid Latitude and Longitude');return;
+ }
+
+ const obj={
+  id:id||uid('loc'),
+  typeId,
+  name,
+  lat,lng,
+  locationNumber:document.getElementById('locationNumber').value.trim(),
+  code:document.getElementById('locationCode').value.trim(),
+  note:document.getElementById('locationNote').value.trim()
+ };
+
+ if(id){
+  const index=items.findIndex(x=>x.id===id);
+  if(index<0)return;
+  items[index]={...items[index],...obj};
+ }else{
+  items.push(obj);
+ }
+
+ saveData();
+ closeModal('locationModal');
+ addingLocation=false;
+ drawMarkers();
+ drawLines();
+
+ map.setView([lat,lng],Math.max(map.getZoom(),15));
+ showToast(id?'Location updated':'New location added');
+ setNav(document.querySelectorAll('.nav-btn')[0]);
 }
-function showInfo(id){
- currentId=id;let x=db.items.find(a=>a.id===id);if(!x)return;
- document.getElementById('infoTitle').textContent=x.name;
- let t=typeOf(x.typeId),links=db.connections.filter(c=>c.from===id||c.to===id);
- document.getElementById('infoBody').innerHTML=`<p>${t.icon||'📍'} ${esc(t.name)} · ${esc(x.locationNumber||'')}</p>
- <p>Lat: ${x.lat}<br>Lng: ${x.lng}</p><p>${esc(x.fields?.note||'')}</p>
- <b>Connected lines (${links.length})</b>
- <ul>${links.map(c=>`<li>${esc(itemName(c.from))} → ${esc(itemName(c.to))} (${esc(c.type||'Link')})</li>`).join('')||'<li>Not connected</li>'}</ul>
- <button class="blue" onclick="connectFrom('${esc(id)}')">＋ Connect this location</button>`;
- document.getElementById('infoModal').classList.add('show');
+
+/* LOCATION DETAILS */
+function showDetails(id){
+ const item=items.find(x=>x.id===id);
+ if(!item)return;
+
+ currentLocationId=id;
+ const t=typeOf(item.typeId);
+
+ const connected=connections.filter(c=>c.from===id||c.to===id);
+ const linkedNames=connected.map(c=>{
+  const other=items.find(x=>x.id===(c.from===id?c.to:c.from));
+  return other?other.name:'Unknown';
+ });
+
+ document.getElementById('detailContent').innerHTML=`
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+   <div class="item-icon" style="width:48px;height:48px;font-size:24px;background:${escapeHTML(t.color)}">${escapeHTML(item.icon||t.icon||'📍')}</div>
+   <div>
+    <div style="font-size:15px;font-weight:800">${escapeHTML(item.name)}</div>
+    <div style="font-size:10px;color:#91a2bb;margin-top:4px">${escapeHTML(t.name)}</div>
+   </div>
+  </div>
+  <div class="detail-row"><span>Location Number</span><span>${escapeHTML(item.locationNumber||'—')}</span></div>
+  <div class="detail-row"><span>IP / Fiber Code</span><span>${escapeHTML(item.code||'—')}</span></div>
+  <div class="detail-row"><span>Latitude</span><span>${Number(item.lat).toFixed(6)}</span></div>
+  <div class="detail-row"><span>Longitude</span><span>${Number(item.lng).toFixed(6)}</span></div>
+  <div class="detail-row"><span>Address / Note</span><span>${escapeHTML(item.note||'—')}</span></div>
+  <div class="detail-row"><span>Connected Locations</span><span>${connected.length}</span></div>
+  <div class="connection-info">
+   <b>🔗 Connected To</b><br>
+   ${linkedNames.length?linkedNames.map(escapeHTML).join('<br>'):'No connections yet'}
+  </div>
+ `;
+ openModal('detailModal');
 }
-function editCurrent(){
- let x=db.items.find(a=>a.id===currentId);if(!x)return;
- closeModal('infoModal');fillTypes();
- document.getElementById('itemTitle').textContent='Edit Location';
- document.getElementById('itemType').value=x.typeId;
- document.getElementById('itemName').value=x.name;
- document.getElementById('itemLat').value=x.lat;
- document.getElementById('itemLng').value=x.lng;
- document.getElementById('itemNumber').value=x.locationNumber||'';
- document.getElementById('itemCode').value=x.fields?.code||'';
- document.getElementById('itemNote').value=x.fields?.note||'';
- document.getElementById('itemModal').classList.add('show');
+function editCurrentLocation(){
+ const item=items.find(x=>x.id===currentLocationId);
+ if(!item)return;
+
+ closeModal('detailModal');
+ renderTypeOptions();
+ addingLocation=false;
+
+ document.getElementById('locationModalTitle').textContent='✏️ Edit Location';
+ document.getElementById('editLocationId').value=item.id;
+ document.getElementById('locationType').value=item.typeId;
+ document.getElementById('locationName').value=item.name||'';
+ document.getElementById('locationLat').value=item.lat;
+ document.getElementById('locationLng').value=item.lng;
+ document.getElementById('locationNumber').value=item.locationNumber||'';
+ document.getElementById('locationCode').value=item.code||'';
+ document.getElementById('locationNote').value=item.note||'';
+ openModal('locationModal');
 }
-function deleteCurrent(){
- if(!confirm('এই location এবং এর সব connection delete করবেন?'))return;
- db.items=db.items.filter(x=>x.id!==currentId);
- db.connections=db.connections.filter(c=>c.from!==currentId&&c.to!==currentId);
- save();closeModal('infoModal');draw();
+function deleteCurrentLocation(){
+ const item=items.find(x=>x.id===currentLocationId);
+ if(!item)return;
+ if(!confirm('Delete '+item.name+'? Its connections will also be deleted.'))return;
+
+ items=items.filter(x=>x.id!==currentLocationId);
+ connections=connections.filter(x=>x.from!==currentLocationId&&x.to!==currentLocationId);
+ saveData();
+ closeModal('detailModal');
+ drawMarkers();
+ drawLines();
+ showToast('Location deleted');
 }
-function populateConnect(from=''){
- let opts=db.items.map(x=>`<option value="${esc(x.id)}">${esc(typeOf(x.typeId).name)} — ${esc(x.name)}</option>`).join('');
- document.getElementById('fromLoc').innerHTML=opts;
- document.getElementById('toLoc').innerHTML=opts;
- if(from)document.getElementById('fromLoc').value=from;
+
+/* CONNECTION FORM */
+function renderConnectionOptions(){
+ const locations=document.getElementById('connectFrom');
+ const to=document.getElementById('connectTo');
+
+ const options=items.map(x=>
+  `<option value="${escapeHTML(x.id)}">${escapeHTML(x.name)} (${escapeHTML(typeOf(x.typeId).name)})</option>`
+ ).join('');
+
+ locations.innerHTML=options;
+ to.innerHTML=options;
+
+ const types=getConnectionTypes().filter(t=>t.enabled!==false);
+ document.getElementById('connectType').innerHTML=types.map(t=>
+  `<option value="${escapeHTML(t.name)}">${escapeHTML(t.name)}</option>`
+ ).join('');
 }
-function startConnect(){
- if(db.items.length<2)return alert('কমপক্ষে ২টি location যোগ করুন');
- connectMode=false;populateConnect();document.getElementById('connectModal').classList.add('show');
-}
-function connectFrom(id){
- closeModal('infoModal');populateConnect(id);document.getElementById('connectModal').classList.add('show');
+function openConnectModal(){
+ if(items.length<2){
+  showToast('Add at least two locations first');
+  return;
+ }
+ renderConnectionOptions();
+ document.getElementById('connectName').value='';
+ openModal('connectModal');
+ setNav(document.querySelectorAll('.nav-btn')[2]);
 }
 function saveConnection(){
- let from=document.getElementById('fromLoc').value,to=document.getElementById('toLoc').value;
- if(!from||!to||from===to)return alert('দুইটি আলাদা location নির্বাচন করুন');
- if(db.connections.some(c=>(c.from===from&&c.to===to)||(c.from===to&&c.to===from)))return alert('এই দুই location-এর মধ্যে connection আগে থেকেই আছে');
- db.connections.push({id:'wire_'+Date.now(),from,to,type:document.getElementById('wireType').value,name:document.getElementById('wireName').value.trim(),createdAt:new Date().toISOString()});
- save();closeModal('connectModal');draw();
-}
-function changeView(v){
- localStorage.setItem(K_VIEW,v);
- if(activeBase)map.removeLayer(activeBase);
- activeBase=null;
- if(v==='road')activeBase=baseLayers.road;
- else if(v==='satellite')activeBase=baseLayers.satellite;
- else if(v==='hybrid')activeBase=baseLayers.hybrid;
- if(activeBase)activeBase.addTo(map);
- document.getElementById('viewSelect').value=v;
-}
-map.on('click',e=>{
- if(!document.getElementById('itemModal').classList.contains('show'))return;
- document.getElementById('itemLat').value=e.latlng.lat.toFixed(7);
- document.getElementById('itemLng').value=e.latlng.lng.toFixed(7);
-});
-function init(){
- fillTypes();changeView(read(K_VIEW,'road'));draw();
- if(db.items.length){
-  let bounds=db.items.filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng)).map(point);
-  if(bounds.length)map.fitBounds(bounds,{padding:[35,35],maxZoom:15});
+ const from=document.getElementById('connectFrom').value;
+ const to=document.getElementById('connectTo').value;
+ const type=document.getElementById('connectType').value;
+ const name=document.getElementById('connectName').value.trim();
+
+ if(!from||!to){showToast('Select both locations');return}
+ if(from===to){showToast('Choose two different locations');return}
+
+ const exists=connections.some(c=>
+  (c.from===from&&c.to===to)||(c.from===to&&c.to===from)
+ );
+ if(exists){
+  showToast('These locations are already connected');
+  return;
  }
+
+ connections.push({
+  id:uid('con'),
+  from,to,
+  type:type||'Direct Link',
+  name,
+  createdAt:new Date().toISOString()
+ });
+
+ saveData();
+ closeModal('connectModal');
+ drawLines();
+ showToast('Connection created successfully');
+ setNav(document.querySelectorAll('.nav-btn')[0]);
+}
+
+/* CONNECTION LIST */
+function openConnectionList(){
+ const box=document.getElementById('connectionList');
+
+ if(!connections.length){
+  box.innerHTML='<div class="empty">No connections created yet.</div>';
+ }else{
+  box.innerHTML=connections.map(c=>{
+   const a=items.find(x=>x.id===c.from);
+   const b=items.find(x=>x.id===c.to);
+   const ct=connectionTypeOf(c.type);
+   const color=c.color||ct?.color||getWireSettings().color;
+
+   return `
+    <div class="item" style="margin-bottom:8px">
+     <div style="min-width:0">
+      <div style="font-size:11px;font-weight:800">${escapeHTML(a?.name||'Unknown')} → ${escapeHTML(b?.name||'Unknown')}</div>
+      <div class="item-meta"><span class="color-dot" style="background:${escapeHTML(color)}"></span> ${escapeHTML(c.type||'Connection')} ${c.name?'· '+escapeHTML(c.name):''}</div>
+     </div>
+     <button class="btn btn-red" onclick="deleteConnection('${escapeHTML(c.id)}')">Delete</button>
+    </div>
+   `;
+  }).join('');
+ }
+ openModal('connectionsModal');
+}
+function deleteConnection(id){
+ if(!confirm('Delete this connection?'))return;
+ connections=connections.filter(c=>c.id!==id);
+ saveData();
+ drawLines();
+ openConnectionList();
+ showToast('Connection deleted');
+}
+
+/* FIT MAP */
+function fitAll(){
+ if(!items.length){
+  map.setView([23.8103,90.4125],12);
+  showToast('No locations available yet');
+  return;
+ }
+ const bounds=L.latLngBounds(items.map(x=>[Number(x.lat),Number(x.lng)]));
+ map.fitBounds(bounds.pad(.18),{maxZoom:17});
+}
+function renderAll(){
+ renderTypeOptions();
+ drawMarkers();
+ drawLines();
+}
+
+/* STORAGE SYNC */
+window.addEventListener('storage',e=>{
+ if([K_TYPES,K_CONNECTION_TYPES,K_WIRE,K_VIEW,K_ITEMS,K_DATA].includes(e.key)){
+  loadData();
+  renderAll();
+  if(e.key===K_VIEW)applyView(read(K_VIEW,'road'));
+ }
+});
+
+/* MODAL BACKDROP */
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+ el.addEventListener('click',e=>{
+  if(e.target===el){
+   el.classList.remove('show');
+   if(el.id==='locationModal')addingLocation=false;
+  }
+ });
+});
+
+/* ESC KEY */
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  document.querySelectorAll('.modal-overlay.show').forEach(x=>x.classList.remove('show'));
+  closeDrawer();
+  addingLocation=false;
+ }
+});
+
+/* INIT */
+function init(){
+ if(typeof L==='undefined'){
+  showToast('Map library failed to load. Check internet connection.');
+  return;
+ }
+
+ loadData();
+ initMap();
+ renderAll();
+
+ setTimeout(()=>map.invalidateSize(),400);
 }
 init();
 </script>
