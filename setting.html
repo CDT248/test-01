@@ -5,12 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Map Settings | ONE ONLINE</title>
-
 <style>
-:root{
- --bg:#f3f6fb;--panel:#fff;--text:#172033;
- --muted:#718096;--line:#e2e8f0;--primary:#2563eb;
-}
+:root{--bg:#f3f6fb;--panel:#fff;--text:#172033;--muted:#718096;--line:#e2e8f0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
 .header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px}
@@ -43,24 +39,24 @@ button.green{background:#dcfce7;color:#166534}
 .status.off{background:#fee2e2;color:#991b1b}
 .note{font-size:12px;color:#64748b;line-height:1.6;background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:9px;margin-top:15px}
 .empty{text-align:center;color:#94a3b8;padding:25px}
-.mapModes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.mode{border:2px solid var(--line);border-radius:11px;overflow:hidden;cursor:pointer;background:#fff;transition:.2s}
+.mapModes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.mode{border:2px solid var(--line);border-radius:11px;overflow:hidden;cursor:pointer;background:#fff;transition:.2s;min-width:0}
 .mode.active{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb18}
 .mode input{display:none}
-.mode img{display:block;width:100%;height:95px;object-fit:cover;background:#e2e8f0}
-.modeText{padding:10px}
-.modeText b{font-size:13px;display:block}
-.modeText small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
-.modeCheck{font-size:11px;color:#2563eb;font-weight:bold;margin-top:7px;display:block}
+.modePreview{height:85px;display:flex;align-items:center;justify-content:center;font-size:30px}
+.roadPreview{background:linear-gradient(25deg,#d9e8d7 25%,#fff 25%,#fff 31%,#d9e8d7 31%,#d9e8d7 57%,#fff 57%,#fff 63%,#d9e8d7 63%)}
+.satPreview{background:linear-gradient(135deg,#344c32,#71834d,#344c32,#827b4d)}
+.hybridPreview{background:linear-gradient(135deg,#344c32,#71834d,#344c32,#827b4d);position:relative}
+.hybridPreview:after{content:"";width:100%;height:2px;background:#fff;transform:rotate(-25deg);box-shadow:0 0 3px #000}
+.networkPreview{background-color:#101a2b;background-image:linear-gradient(#ffffff18 1px,transparent 1px),linear-gradient(90deg,#ffffff18 1px,transparent 1px);background-size:17px 17px;color:#22c55e}
+.modeText{padding:9px}
+.modeText b{font-size:12px;display:block}
+.modeText small{font-size:10px;color:var(--muted);display:block;margin-top:5px;line-height:1.4}
+.modeCheck{font-size:10px;color:#2563eb;font-weight:bold;margin-top:7px;display:block;min-height:12px}
 .saveStatus{font-size:12px;color:#16834e;margin-top:10px;min-height:16px}
-@media(max-width:750px){
- .wrap{grid-template-columns:1fr;margin:14px auto}
- .grid{grid-template-columns:1fr}
- .mapModes{grid-template-columns:1fr}
- .mode{display:flex;align-items:center}
- .mode img{width:115px;height:85px}
- .modeText{flex:1}
-}
+@media(max-width:850px){.mapModes{grid-template-columns:1fr 1fr}}
+@media(max-width:750px){.wrap{grid-template-columns:1fr;margin:14px auto}.grid{grid-template-columns:1fr}}
+@media(max-width:420px){.mapModes{grid-template-columns:1fr 1fr}.item{flex-wrap:wrap}.itemActions{width:100%}}
 </style>
 </head>
 
@@ -68,7 +64,7 @@ button.green{background:#dcfce7;color:#166534}
 
 <header class="header">
  <h2>⚙️ MAP SETTINGS | ONE ONLINE</h2>
- <p>Manage Map View, Icons, Names, Colors and Network Items · Demo Mode</p>
+ <p>Manage Map View, Network Mode, Icons, Names and Colors · Demo Mode</p>
 </header>
 
 <main class="wrap">
@@ -77,16 +73,16 @@ button.green{background:#dcfce7;color:#166534}
 <section class="card" style="grid-column:1/-1">
  <h3>🗺️ Map View Settings</h3>
  <p style="font-size:12px;color:#718096;margin-top:-7px">
- Choose how your Network Map will look.
+ Select your preferred Network Map display mode.
  </p>
 
  <div class="mapModes">
 
   <label class="mode" id="modeRoad">
    <input type="radio" name="mapMode" value="road">
-   <img src="https://tile.openstreetmap.org/16/52455/30270.png" alt="Road Map">
+   <div class="modePreview roadPreview">🛣️</div>
    <div class="modeText">
-    <b>🛣️ Road Mode</b>
+    <b>Road Mode</b>
     <small>Roads, buildings and area details</small>
     <span class="modeCheck" id="checkRoad"></span>
    </div>
@@ -94,21 +90,31 @@ button.green{background:#dcfce7;color:#166534}
 
   <label class="mode" id="modeSatellite">
    <input type="radio" name="mapMode" value="satellite">
-   <img src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/16/30270/52455" alt="Satellite Map">
+   <div class="modePreview satPreview">🛰️</div>
    <div class="modeText">
-    <b>🛰️ Satellite Mode</b>
-    <small>Satellite imagery without road labels</small>
+    <b>Satellite Mode</b>
+    <small>Satellite imagery without labels</small>
     <span class="modeCheck" id="checkSatellite"></span>
    </div>
   </label>
 
   <label class="mode" id="modeHybrid">
    <input type="radio" name="mapMode" value="hybrid">
-   <img src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/16/30270/52455" alt="Hybrid Map">
+   <div class="modePreview hybridPreview">🌍</div>
    <div class="modeText">
-    <b>🌍 Hybrid Mode</b>
+    <b>Hybrid Mode</b>
     <small>Satellite imagery with road labels</small>
     <span class="modeCheck" id="checkHybrid"></span>
+   </div>
+  </label>
+
+  <label class="mode" id="modeNetwork">
+   <input type="radio" name="mapMode" value="network">
+   <div class="modePreview networkPreview">🔗</div>
+   <div class="modeText">
+    <b>Network Mode</b>
+    <small>Only network icons, nodes and connection lines</small>
+    <span class="modeCheck" id="checkNetwork"></span>
    </div>
   </label>
 
@@ -118,14 +124,15 @@ button.green{background:#dcfce7;color:#166534}
   <button class="primary" onclick="saveMapMode()">Save Map View</button>
   <button onclick="resetMapMode()">Default Road Mode</button>
  </div>
+
  <div class="saveStatus" id="mapStatus"></div>
 
  <div class="note">
   <b>Mode Details:</b><br>
-  Road Mode = OpenStreetMap roads.<br>
-  Satellite Mode = Esri World Imagery.<br>
-  Hybrid Mode = Esri Satellite + Reference Labels.<br>
-  এই Map Layers ইন্টারনেট সংযোগের মাধ্যমে লোড হবে।
+  🛣️ Road = OpenStreetMap Road Layer.<br>
+  🛰️ Satellite = Esri Satellite Imagery.<br>
+  🌍 Hybrid = Satellite + Reference Labels.<br>
+  🔗 Network = No background map tiles; only your network markers and connection lines.
  </div>
 </section>
 
@@ -146,7 +153,6 @@ button.green{background:#dcfce7;color:#166534}
     <label>Icon / Emoji *</label>
     <input type="text" id="itemIcon" placeholder="Example: 🗄️" required maxlength="8">
    </div>
-
    <div class="field">
     <label>Icon Color *</label>
     <input type="color" id="itemColor" value="#7c3aed">
@@ -172,7 +178,7 @@ button.green{background:#dcfce7;color:#166534}
  </form>
 
  <div class="note">
-  Emoji যেমন 📦 📡 🗄️ 🛜 ব্যবহার করতে পারো। নিজের পছন্দমতো Icon ও Color নির্ধারণ করতে পারবে।
+  Emoji যেমন 📦 📡 🗄️ 🛜 ব্যবহার করতে পারো। নতুন Item যোগ করলে সেটির জন্য Map-এ আলাদা Add Button তৈরি হবে।
  </div>
 </section>
 
@@ -180,9 +186,8 @@ button.green{background:#dcfce7;color:#166534}
 <section class="card">
  <h3>🧩 Map Items</h3>
  <div id="itemList"></div>
-
  <div class="note">
-  কোনো Item OFF করলে Map-এর Add Option থেকে লুকানো থাকবে। Delete করলে ওই Type-এর সব Map Data-ও Delete হবে।
+  কোনো Item OFF করলে সেটি Map-এর Add Option থেকে লুকানো থাকবে। Delete করলে ওই Type-এর Map Data-ও Delete হবে।
  </div>
 </section>
 
@@ -207,27 +212,31 @@ function read(key,fallback){
   return v?JSON.parse(v):fallback;
  }catch(e){return fallback}
 }
-function save(){localStorage.setItem(ITEMS_KEY,JSON.stringify(items))}
+function save(){
+ localStorage.setItem(ITEMS_KEY,JSON.stringify(items));
+}
 function esc(s){
  return String(s??'').replace(/[&<>"']/g,c=>({
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
 }
 
-// MAP VIEW SETTINGS
+// MAP MODE
 function loadMapMode(){
  let mode=read(VIEW_KEY,'road');
- if(!['road','satellite','hybrid'].includes(mode))mode='road';
- document.querySelectorAll('input[name="mapMode"]').forEach(r=>{
-  r.checked=r.value===mode;
- });
+ if(!['road','satellite','hybrid','network'].includes(mode))mode='road';
+
+ const radio=document.querySelector(`input[name="mapMode"][value="${mode}"]`);
+ if(radio)radio.checked=true;
  updateModeCards();
 }
 function updateModeCards(){
  const mode=document.querySelector('input[name="mapMode"]:checked')?.value||'road';
- ['road','satellite','hybrid'].forEach(x=>{
-  document.getElementById('mode'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===mode);
-  document.getElementById('check'+x.charAt(0).toUpperCase()+x.slice(1)).textContent=x===mode?'✓ Selected':'';
+
+ ['road','satellite','hybrid','network'].forEach(x=>{
+  const cap=x.charAt(0).toUpperCase()+x.slice(1);
+  document.getElementById('mode'+cap).classList.toggle('active',x===mode);
+  document.getElementById('check'+cap).textContent=x===mode?'✓ Selected':'';
  });
 }
 document.querySelectorAll('input[name="mapMode"]').forEach(r=>{
@@ -240,8 +249,8 @@ function saveMapMode(){
 }
 function resetMapMode(){
  document.querySelector('input[name="mapMode"][value="road"]').checked=true;
- saveMapMode();
  updateModeCards();
+ saveMapMode();
 }
 
 // ITEM SETTINGS
@@ -303,7 +312,9 @@ function makeId(name){
  return id;
 }
 function editItem(id){
- const x=items.find(i=>i.id===id);if(!x)return;
+ const x=items.find(i=>i.id===id);
+ if(!x)return;
+
  document.getElementById('itemId').value=x.id;
  document.getElementById('itemName').value=x.name;
  document.getElementById('itemIcon').value=x.icon;
@@ -311,45 +322,77 @@ function editItem(id){
  document.getElementById('itemEnabled').checked=x.enabled!==false;
  document.getElementById('editorTitle').textContent='✏️ Edit Map Item';
  document.getElementById('saveBtn').textContent='Update Item';
+
  updatePreview();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function toggleItem(id){
- const x=items.find(i=>i.id===id);if(!x)return;
+ const x=items.find(i=>i.id===id);
+ if(!x)return;
  x.enabled=x.enabled===false;
- save();render();
+ save();
+ render();
 }
 function deleteItem(id){
- const x=items.find(i=>i.id===id);if(!x)return;
+ const x=items.find(i=>i.id===id);
+ if(!x)return;
+
  if(!confirm('"'+x.name+'" এবং এই Type-এর Map Data Delete করতে চান?'))return;
+
  items=items.filter(i=>i.id!==id);
+
  const data=read(DATA_KEY,[]);
  const removedIds=data.filter(e=>e.typeId===id).map(e=>e.id);
  const kept=data.filter(e=>e.typeId!==id).map(e=>({
-  ...e,sourceId:removedIds.includes(e.sourceId)?'':e.sourceId
+  ...e,
+  sourceId:removedIds.includes(e.sourceId)?'':e.sourceId
  }));
+
  localStorage.setItem(DATA_KEY,JSON.stringify(kept));
- save();render();resetForm();
+ save();
+ render();
+ resetForm();
 }
 document.getElementById('itemForm').addEventListener('submit',ev=>{
  ev.preventDefault();
+
  const oldId=document.getElementById('itemId').value;
  const name=document.getElementById('itemName').value.trim();
  const icon=document.getElementById('itemIcon').value.trim();
  const color=document.getElementById('itemColor').value;
  const enabled=document.getElementById('itemEnabled').checked;
- if(!name||!icon){alert('Item Name এবং Icon দিতে হবে');return}
- if(oldId){
-  const x=items.find(i=>i.id===oldId);if(!x)return;
-  x.name=name;x.icon=icon;x.color=color;x.enabled=enabled;
- }else{
-  items.push({id:makeId(name),name,icon,color,enabled});
+
+ if(!name||!icon){
+  alert('Item Name এবং Icon দিতে হবে');
+  return;
  }
- save();render();resetForm();
+
+ if(oldId){
+  const x=items.find(i=>i.id===oldId);
+  if(!x)return;
+  x.name=name;
+  x.icon=icon;
+  x.color=color;
+  x.enabled=enabled;
+ }else{
+  items.push({
+   id:makeId(name),
+   name,
+   icon,
+   color,
+   enabled
+  });
+ }
+
+ save();
+ render();
+ resetForm();
  alert('Map Settings Saved Successfully');
 });
+
 load();
 loadMapMode();
 </script>
+
 </body>
 </html>
