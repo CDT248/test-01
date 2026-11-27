@@ -1,800 +1,943 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Map Settings | ONE ONLINE</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root{
- --bg:#f3f6fb;
- --card:#ffffff;
- --text:#172033;
- --muted:#7b8799;
- --line:#e5eaf1;
- --primary:#087f5b;
- --primary-light:#e5f5ef;
- --blue:#3987ff;
- --red:#e5485d;
- --shadow:0 5px 20px rgba(25,40,65,.06);
+  --bg:#f3f6fb;
+  --panel:#ffffff;
+  --panel2:#f8fafc;
+  --text:#172033;
+  --muted:#718096;
+  --line:#e4eaf2;
+  --primary:#087f5b;
+  --primary2:#10a878;
+  --danger:#e5484d;
+  --shadow:0 5px 22px rgba(20,35,60,.06);
 }
 *{box-sizing:border-box}
 body{
- margin:0;
- background:var(--bg);
- color:var(--text);
- font-family:Inter,Arial,sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
 }
 button,input,select{font:inherit}
-button{cursor:pointer;border:0}
-.header{
- background:#fff;
- border-bottom:1px solid var(--line);
- padding:18px 25px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:15px;
- flex-wrap:wrap;
-}
-.header-title{
- display:flex;
- align-items:center;
- gap:12px;
-}
-.logo{
- width:43px;height:43px;
- background:var(--primary);
- color:#fff;
- border-radius:12px;
- display:grid;
- place-items:center;
- font-size:21px;
- font-weight:800;
-}
-.header h2{font-size:19px;margin:0}
-.header p{font-size:12px;color:var(--muted);margin:4px 0 0}
-.btn{
- padding:10px 15px;
- border-radius:9px;
- font-size:13px;
- font-weight:700;
- background:#edf1f6;
- color:#344054;
-}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-danger{background:#fff0f1;color:var(--red)}
+button{cursor:pointer}
 .container{
- max-width:1100px;
- margin:25px auto;
- padding:0 18px 40px;
+  max-width:1250px;
+  margin:auto;
+  padding:25px;
 }
-.intro{margin-bottom:20px}
-.intro h1{font-size:23px;margin:0 0 6px}
-.intro p{font-size:13px;color:var(--muted);margin:0}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:25px;
+}
+.heading{
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+.heading-icon{
+  width:52px;height:52px;
+  border-radius:15px;
+  display:grid;place-items:center;
+  background:#e0f5ed;
+  font-size:26px;
+}
+h1{font-size:25px;margin:0 0 6px;font-weight:800}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{
+  border:0;
+  padding:11px 16px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+.btn-primary{background:var(--primary);color:white}
+.btn-primary:hover{background:#06694c}
+.btn-light{background:#edf2f7;color:#334155}
+.btn-danger{background:#fff0f0;color:var(--danger)}
+.btn-small{padding:7px 10px;font-size:11px}
 .section{
- background:var(--card);
- border:1px solid var(--line);
- border-radius:15px;
- padding:20px;
- margin-bottom:17px;
- box-shadow:var(--shadow);
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  margin-bottom:20px;
+  overflow:hidden;
 }
 .section-head{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- margin-bottom:17px;
+  padding:19px 21px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
 }
 .section-title{
- display:flex;
- align-items:center;
- gap:11px;
+  display:flex;
+  align-items:center;
+  gap:11px;
 }
 .section-icon{
- width:39px;height:39px;
- border-radius:11px;
- display:grid;
- place-items:center;
- background:var(--primary-light);
- font-size:19px;
+  width:38px;height:38px;
+  border-radius:11px;
+  display:grid;place-items:center;
+  background:#edf7f3;
+  font-size:19px;
 }
-.section-title h3{font-size:16px;margin:0}
-.section-title p{font-size:11px;color:var(--muted);margin:4px 0 0}
-.grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:14px;
+.section-title h2{font-size:16px;margin:0 0 4px}
+.section-title p{font-size:12px;color:var(--muted);margin:0}
+.section-body{padding:21px}
+.view-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
 }
-.field{display:flex;flex-direction:column;gap:7px}
-.field label{font-size:12px;font-weight:700;color:#536176}
+.view-card{
+  border:2px solid var(--line);
+  border-radius:13px;
+  padding:10px;
+  background:white;
+  cursor:pointer;
+  transition:.2s;
+  text-align:left;
+}
+.view-card:hover{border-color:#9ad8c3;transform:translateY(-2px)}
+.view-card.active{
+  border-color:var(--primary);
+  background:#f2fbf7;
+}
+.preview{
+  height:115px;
+  border-radius:9px;
+  overflow:hidden;
+  position:relative;
+  margin-bottom:11px;
+  background:#e8edf1;
+}
+.preview.road{
+  background-color:#e8e9df;
+  background-image:
+  linear-gradient(35deg,transparent 43%,#fff 44%,#fff 49%,transparent 50%),
+  linear-gradient(120deg,transparent 35%,#fff 36%,#fff 41%,transparent 42%),
+  linear-gradient(90deg,transparent 48%,#c9d0c9 49%,#c9d0c9 53%,transparent 54%);
+  background-size:100% 100%;
+}
+.preview.road:before,.preview.road:after{
+  content:"";position:absolute;background:#c8dfc3;
+  width:38px;height:100%;left:15%;top:0;transform:rotate(30deg);
+}
+.preview.road:after{left:70%;width:24px;transform:rotate(-25deg)}
+.preview.satellite{
+  background:
+  radial-gradient(ellipse at 25% 30%,#526c43 0 18%,transparent 19%),
+  radial-gradient(ellipse at 70% 65%,#526b48 0 24%,transparent 25%),
+  linear-gradient(135deg,#354a38,#65734d 40%,#3d5741 70%,#283c32);
+}
+.preview.satellite:before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(35deg,transparent 46%,#b9b49a 47%,#b9b49a 49%,transparent 50%);
+}
+.preview.hybrid{
+  background:
+  linear-gradient(35deg,transparent 46%,#e8e5d4 47%,#e8e5d4 49%,transparent 50%),
+  radial-gradient(ellipse at 25% 30%,#536e45 0 18%,transparent 19%),
+  radial-gradient(ellipse at 70% 65%,#536e45 0 24%,transparent 25%),
+  #354b38;
+}
+.preview.hybrid:after{
+  content:"ROAD  •  AREA  •  LABEL";
+  position:absolute;bottom:9px;left:8px;
+  color:white;font-size:8px;font-weight:800;
+  text-shadow:0 1px 3px black;
+}
+.preview.network{
+  background-color:#101b2b;
+  background-image:radial-gradient(#31445b 1px,transparent 1px);
+  background-size:15px 15px;
+}
+.net-line{
+  position:absolute;height:3px;background:#20d6a0;
+  transform-origin:left center;border-radius:5px;
+}
+.net-line.one{width:65px;left:25px;top:43px;transform:rotate(22deg)}
+.net-line.two{width:54px;left:83px;top:68px;transform:rotate(-34deg)}
+.net-line.three{width:43px;left:82px;top:68px;transform:rotate(25deg)}
+.net-dot{
+  position:absolute;width:13px;height:13px;
+  border-radius:50%;background:#12c98c;
+  border:2px solid white;z-index:2;
+}
+.net-dot.a{left:20px;top:37px}
+.net-dot.b{left:77px;top:62px}
+.net-dot.c{left:130px;top:34px}
+.net-dot.d{left:126px;top:88px}
+.view-name{font-size:13px;font-weight:800;display:block}
+.view-desc{font-size:10px;color:var(--muted);display:block;margin-top:5px;line-height:1.5}
+.view-radio{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:10px;font-size:11px;font-weight:700;
+}
+.radio-dot{
+  width:17px;height:17px;border-radius:50%;
+  border:2px solid #cbd5e1;display:grid;place-items:center;
+}
+.active .radio-dot{border-color:var(--primary)}
+.active .radio-dot:after{
+  content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)
+}
+.hint{
+  padding:12px 14px;
+  margin-top:16px;
+  border-radius:9px;
+  background:#f0f7ff;
+  color:#45617e;
+  font-size:12px;
+  line-height:1.6;
+}
+.form-row{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:end;
+}
+.field{flex:1;min-width:150px}
+.field label{
+  display:block;font-size:12px;font-weight:700;
+  margin-bottom:7px;color:#46546a;
+}
 .field input,.field select{
- width:100%;
- border:1px solid var(--line);
- background:#fafbfd;
- padding:11px 12px;
- border-radius:9px;
- outline:none;
- color:var(--text);
+  width:100%;height:42px;
+  border:1px solid #dce3ec;
+  background:#fff;color:var(--text);
+  border-radius:9px;padding:0 11px;
+  outline:none;font-size:13px;
 }
-.field input:focus,.field select:focus{
- border-color:var(--primary);
- box-shadow:0 0 0 3px rgba(8,127,91,.08);
+.field input:focus,.field select:focus{border-color:var(--primary)}
+input[type=color]{
+  padding:4px;height:42px;cursor:pointer;
 }
-.color-input{height:42px;padding:4px!important}
-.help{font-size:11px;color:var(--muted);line-height:1.5}
-.save-row{
- display:flex;
- justify-content:flex-end;
- margin-top:15px;
+input[type=checkbox]{
+  accent-color:var(--primary);
+  width:17px;height:17px;
 }
-.item-list{display:grid;gap:9px}
-.item-row{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- padding:12px;
- border:1px solid var(--line);
- border-radius:11px;
- background:#fbfcfe;
+.item-list{display:grid;gap:10px;margin-top:17px}
+.item{
+  border:1px solid var(--line);
+  background:#fbfcfe;
+  padding:12px;
+  border-radius:11px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
 }
 .item-left{display:flex;align-items:center;gap:11px;min-width:0}
 .item-icon{
- width:39px;height:39px;
- display:grid;place-items:center;
- background:#eef2f7;
- border-radius:10px;
- font-size:20px;
- flex-shrink:0;
+  width:39px;height:39px;flex-shrink:0;
+  border-radius:10px;display:grid;place-items:center;
+  background:#edf2f7;font-size:20px;
+}
+.color-dot{
+  width:13px;height:13px;border-radius:50%;
+  display:inline-block;border:1px solid #ddd;
 }
 .item-name{font-size:13px;font-weight:800}
-.item-sub{font-size:11px;color:var(--muted);margin-top:4px}
-.item-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.small-btn{
- padding:8px 10px;
- border-radius:8px;
- background:#edf1f6;
- color:#445166;
- font-size:11px;
- font-weight:700;
+.item-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.item-actions{display:flex;gap:6px;flex-wrap:wrap}
+.item.disabled{opacity:.48}
+.empty{
+  text-align:center;padding:22px;color:var(--muted);
+  font-size:12px;border:1px dashed var(--line);border-radius:10px;
 }
-.small-btn.delete{background:#fff0f1;color:var(--red)}
-.status{
- width:8px;height:8px;
- border-radius:50%;
- display:inline-block;
- background:#16a879;
- margin-right:5px;
+.line-options{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
 }
-.status.off{background:#b3bdca}
-.add-box{
- background:#f8fafc;
- border:1px dashed #cbd5e1;
- padding:15px;
- border-radius:11px;
- margin-bottom:14px;
+.option{
+  border:1px solid var(--line);
+  background:#fbfcfe;
+  border-radius:11px;
+  padding:14px;
 }
-.add-box h4{font-size:13px;margin:0 0 12px}
-.add-grid{
- display:grid;
- grid-template-columns:1.4fr .7fr .7fr auto;
- gap:9px;
- align-items:end;
+.option-title{font-size:12px;font-weight:800;margin-bottom:7px}
+.option-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
-.add-grid input{min-width:0;width:100%}
-.toggle-row{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- padding:13px 0;
- border-bottom:1px solid var(--line);
+.switch{
+  position:relative;width:43px;height:24px;flex-shrink:0;
 }
-.toggle-row:last-child{border-bottom:0}
-.toggle-title{font-size:13px;font-weight:700}
-.toggle-desc{font-size:11px;color:var(--muted);margin-top:4px}
-.switch{position:relative;width:43px;height:24px;flex-shrink:0}
 .switch input{display:none}
-.slider{
- position:absolute;inset:0;
- background:#cbd5e1;
- border-radius:20px;
- transition:.2s;
- cursor:pointer;
+.switch span{
+  position:absolute;inset:0;border-radius:30px;
+  background:#cbd5e1;transition:.2s;
 }
-.slider:before{
- content:"";
- position:absolute;
- width:18px;height:18px;
- left:3px;top:3px;
- background:#fff;border-radius:50%;
- transition:.2s;
+.switch span:before{
+  content:"";position:absolute;width:18px;height:18px;
+  border-radius:50%;background:white;left:3px;top:3px;transition:.2s;
 }
-.switch input:checked+.slider{background:var(--primary)}
-.switch input:checked+.slider:before{transform:translateX(19px)}
-.footer-note{
- text-align:center;
- font-size:11px;
- color:var(--muted);
- padding:10px;
+.switch input:checked+span{background:var(--primary)}
+.switch input:checked+span:before{transform:translateX(19px)}
+.range-line{display:flex;align-items:center;gap:12px;margin-top:12px}
+.range-line input{width:100%;accent-color:var(--primary)}
+.range-value{font-size:12px;font-weight:800;min-width:42px;text-align:right}
+.line-demo{
+  background:#101b2b;border-radius:12px;padding:20px;
+  margin-top:16px;display:flex;align-items:center;gap:13px;
+  color:white;font-size:11px;
 }
-@media(max-width:700px){
- .header{padding:14px}
- .container{padding:0 12px 30px;margin-top:18px}
- .section{padding:15px}
- .grid{grid-template-columns:1fr}
- .add-grid{grid-template-columns:1fr 1fr}
- .add-grid .wide{grid-column:1/-1}
- .item-row{align-items:flex-start}
- .item-actions{justify-content:flex-end}
+.demo-wire{
+  flex:1;height:3px;
+  background:repeating-linear-gradient(90deg,#19d69a 0 3px,transparent 3px 11px);
+  animation:flow 1s linear infinite;
 }
-@media(max-width:430px){
- .add-grid{grid-template-columns:1fr}
- .add-grid .wide{grid-column:auto}
- .section-head{align-items:flex-start}
- .item-row{flex-direction:column}
- .item-actions{width:100%;justify-content:flex-start}
+.demo-wire.solid{background:#19d69a}
+.demo-wire.still{animation:none}
+@keyframes flow{to{background-position:22px 0}}
+.footer{
+  text-align:center;color:#8a96a8;font-size:11px;padding:10px 0 25px;
+}
+.toast{
+  position:fixed;bottom:22px;right:22px;
+  background:#142235;color:white;padding:13px 18px;
+  border-radius:10px;font-size:12px;font-weight:700;
+  box-shadow:0 8px 30px #0002;opacity:0;
+  transform:translateY(15px);transition:.25s;
+  pointer-events:none;z-index:1000;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(8,16,30,.62);
+  display:none;align-items:center;justify-content:center;
+  padding:15px;z-index:500;
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  width:100%;max-width:420px;background:white;
+  border-radius:15px;padding:21px;
+  box-shadow:0 20px 70px #0003;
+}
+.modal h3{margin:0 0 17px;font-size:17px}
+.modal .field{margin-bottom:13px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+@media(max-width:900px){.view-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+  .container{padding:14px}
+  .topbar{align-items:flex-start}
+  h1{font-size:20px}
+  .heading-icon{width:44px;height:44px}
+  .section-head{padding:15px}
+  .section-body{padding:15px}
+  .view-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .preview{height:90px}
+  .view-name{font-size:11px}
+  .view-desc{font-size:9px}
+  .line-options{grid-template-columns:1fr}
+  .item{align-items:flex-start}
+  .item-actions{justify-content:flex-end}
+  .btn{padding:9px 11px;font-size:11px}
 }
 </style>
 </head>
 
 <body>
+<div class="container">
 
-<header class="header">
- <div class="header-title">
-  <div class="logo">O</div>
-  <div>
-   <h2>ONE ONLINE</h2>
-   <p>NETWORK MAP SETTINGS</p>
+  <div class="topbar">
+    <div class="heading">
+      <div class="heading-icon">🗺️</div>
+      <div>
+        <h1>Map Settings</h1>
+        <div class="subtitle">Manage your network map, locations and connections from one place.</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="goMap()">← Back to Map</button>
   </div>
- </div>
 
- <a href="map.html" class="btn btn-primary">← Back to Map</a>
-</header>
+  <!-- MAP DISPLAY -->
+  <section class="section">
+    <div class="section-head">
+      <div class="section-title">
+        <div class="section-icon">🌍</div>
+        <div>
+          <h2>Map Display</h2>
+          <p>Choose how your network map should look</p>
+        </div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="view-grid" id="viewGrid">
 
-<main class="container">
+        <div class="view-card" data-view="road" onclick="selectView('road')">
+          <div class="preview road"></div>
+          <span class="view-name">🗺️ Road Map</span>
+          <span class="view-desc">Normal roads, streets, buildings and area names.</span>
+          <div class="view-radio"><span>Road View</span><span class="radio-dot"></span></div>
+        </div>
 
-<div class="intro">
- <h1>Map Settings</h1>
- <p>Manage your network map, locations and connections from one place.</p>
+        <div class="view-card" data-view="satellite" onclick="selectView('satellite')">
+          <div class="preview satellite"></div>
+          <span class="view-name">🛰️ Satellite</span>
+          <span class="view-desc">Real satellite image of land, buildings and roads.</span>
+          <div class="view-radio"><span>Satellite View</span><span class="radio-dot"></span></div>
+        </div>
+
+        <div class="view-card" data-view="hybrid" onclick="selectView('hybrid')">
+          <div class="preview hybrid"></div>
+          <span class="view-name">🌍 Hybrid</span>
+          <span class="view-desc">Satellite image with road and place labels.</span>
+          <div class="view-radio"><span>Hybrid View</span><span class="radio-dot"></span></div>
+        </div>
+
+        <div class="view-card" data-view="network" onclick="selectView('network')">
+          <div class="preview network">
+            <div class="net-line one"></div>
+            <div class="net-line two"></div>
+            <div class="net-line three"></div>
+            <div class="net-dot a"></div>
+            <div class="net-dot b"></div>
+            <div class="net-dot c"></div>
+            <div class="net-dot d"></div>
+          </div>
+          <span class="view-name">📡 Network Only</span>
+          <span class="view-desc">Only your network locations and connection lines.</span>
+          <div class="view-radio"><span>Network View</span><span class="radio-dot"></span></div>
+        </div>
+
+      </div>
+      <div class="hint">
+        💡 <b>How it works:</b> Road Map shows normal streets. Satellite shows real-world imagery.
+        Hybrid combines satellite and labels. Network Only hides the map background and focuses on your network.
+        Your selection will be saved as the default Map View.
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION TYPES -->
+  <section class="section">
+    <div class="section-head">
+      <div class="section-title">
+        <div class="section-icon">📍</div>
+        <div>
+          <h2>Location Types</h2>
+          <p>Manage Main Box, Sub Box, Pole, Customer and other locations</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openTypeModal()">＋ Add Type</button>
+    </div>
+    <div class="section-body">
+      <div class="hint" style="margin-top:0">
+        💡 প্রতিটি Location Type-এর Icon ও Color Map-এ Marker হিসেবে দেখা যাবে।
+        Hide করলে Type-টি Map-এর নতুন Location List থেকে লুকানো থাকবে।
+      </div>
+      <div class="item-list" id="typeList"></div>
+    </div>
+  </section>
+
+  <!-- CONNECTION TYPES -->
+  <section class="section">
+    <div class="section-head">
+      <div class="section-title">
+        <div class="section-icon">🔗</div>
+        <div>
+          <h2>Connection Types</h2>
+          <p>Manage the types of cables and network connections</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openConnectionModal()">＋ Add Connection</button>
+    </div>
+    <div class="section-body">
+      <div class="hint" style="margin-top:0">
+        💡 Connection Type নির্বাচন করে Main Box থেকে Sub Box, Pole অথবা Customer পর্যন্ত
+        আলাদা আলাদা সংযোগ তৈরি করতে পারবে। প্রতিটি Connection Type-এর নিজস্ব Color থাকবে।
+      </div>
+      <div class="item-list" id="connectionList"></div>
+    </div>
+  </section>
+
+  <!-- LINE SETTINGS -->
+  <section class="section">
+    <div class="section-head">
+      <div class="section-title">
+        <div class="section-icon">〰️</div>
+        <div>
+          <h2>Live Connection Line</h2>
+          <p>Customize how network connection lines appear on the map</p>
+        </div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="line-options">
+
+        <div class="option">
+          <div class="switch-row">
+            <div>
+              <div class="option-title">Live Animation</div>
+              <div class="option-desc">Moving dots will show the direction of the connection.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="animated" checked onchange="saveWire()">
+              <span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="option">
+          <div class="switch-row">
+            <div>
+              <div class="option-title">Dotted Line</div>
+              <div class="option-desc">Show connection as dotted or solid line.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="dotted" checked onchange="saveWire()">
+              <span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="option">
+          <div class="option-title">Default Line Color</div>
+          <div class="option-desc">Used when a connection has no custom color.</div>
+          <div style="margin-top:10px">
+            <input type="color" id="lineColor" value="#19d69a" onchange="saveWire()">
+          </div>
+        </div>
+
+        <div class="option">
+          <div class="option-title">Line Width</div>
+          <div class="option-desc">Control the thickness of connection lines.</div>
+          <div class="range-line">
+            <input type="range" id="lineWidth" min="1" max="10" value="4" oninput="updateRange('lineWidth','widthValue')" onchange="saveWire()">
+            <span class="range-value" id="widthValue">4 px</span>
+          </div>
+        </div>
+
+        <div class="option">
+          <div class="option-title">Line Opacity</div>
+          <div class="option-desc">Control how transparent the connection line looks.</div>
+          <div class="range-line">
+            <input type="range" id="lineOpacity" min="10" max="100" value="95" oninput="updateRange('lineOpacity','opacityValue')" onchange="saveWire()">
+            <span class="range-value" id="opacityValue">95%</span>
+          </div>
+        </div>
+
+        <div class="option">
+          <div class="option-title">Animation Speed</div>
+          <div class="option-desc">Control how quickly the moving dots travel.</div>
+          <div class="range-line">
+            <input type="range" id="lineSpeed" min="1" max="5" step=".1" value="1.1" oninput="updateRange('lineSpeed','speedValue')" onchange="saveWire()">
+            <span class="range-value" id="speedValue">1.1x</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="line-demo">
+        <span>Connection</span>
+        <div class="demo-wire" id="demoWire"></div>
+        <span>Customer</span>
+      </div>
+
+      <div class="hint">
+        💡 এই সেটিংসগুলো Map-এর সব সাধারণ Connection Line-এর Default Style নিয়ন্ত্রণ করবে।
+        কোনো Connection-এর নিজস্ব Color থাকলে সেটি Default Color-এর পরিবর্তে ব্যবহৃত হতে পারে।
+      </div>
+
+    </div>
+  </section>
+
+  <div class="footer">ONE ONLINE | Network Map Settings</div>
 </div>
 
-<!-- MAP VIEW -->
-<section class="section">
-
- <div class="section-head">
-  <div class="section-title">
-   <div class="section-icon">🗺️</div>
-   <div>
-    <h3>Map Display</h3>
-    <p>Choose your default map style</p>
-   </div>
+<!-- TYPE MODAL -->
+<div class="modal-backdrop" id="typeModal">
+  <div class="modal">
+    <h3 id="typeModalTitle">Add Location Type</h3>
+    <input type="hidden" id="typeEditId">
+    <div class="field">
+      <label>Type Name</label>
+      <input id="typeName" placeholder="Example: Main Box">
+    </div>
+    <div class="field">
+      <label>Icon / Emoji</label>
+      <input id="typeIcon" placeholder="Example: 📦" maxlength="8">
+    </div>
+    <div class="field">
+      <label>Marker Color</label>
+      <input type="color" id="typeColor" value="#087f5b">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-light" onclick="closeModal('typeModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveType()">Save Type</button>
+    </div>
   </div>
- </div>
-
- <div class="grid">
-  <div class="field">
-   <label>Default Map View</label>
-   <select id="mapView">
-    <option value="road">🗺️ Road Map</option>
-    <option value="satellite">🛰️ Satellite</option>
-    <option value="hybrid">🌍 Hybrid</option>
-    <option value="network">📡 Network Only</option>
-   </select>
-   <span class="help">Road, Satellite, Hybrid অথবা শুধু Network View নির্বাচন করুন।</span>
-  </div>
- </div>
-
- <div class="save-row">
-  <button class="btn btn-primary" onclick="saveMapView()">Save Map View</button>
- </div>
-
-</section>
-
-<!-- LOCATION TYPES -->
-<section class="section">
-
- <div class="section-head">
-  <div class="section-title">
-   <div class="section-icon">📍</div>
-   <div>
-    <h3>Location Types</h3>
-    <p>Manage map markers and location categories</p>
-   </div>
-  </div>
- </div>
-
- <div class="add-box">
-  <h4>＋ Add New Location Type</h4>
-
-  <div class="add-grid">
-   <div class="field wide">
-    <label>Type Name</label>
-    <input id="newTypeName" placeholder="Example: Main Box">
-   </div>
-
-   <div class="field">
-    <label>Icon</label>
-    <input id="newTypeIcon" placeholder="📦" maxlength="5">
-   </div>
-
-   <div class="field">
-    <label>Color</label>
-    <input id="newTypeColor" class="color-input" type="color" value="#e3a329">
-   </div>
-
-   <button class="btn btn-primary" onclick="addLocationType()">＋ Add</button>
-  </div>
- </div>
-
- <div class="item-list" id="locationTypeList"></div>
-
-</section>
-
-<!-- CONNECTION TYPES -->
-<section class="section">
-
- <div class="section-head">
-  <div class="section-title">
-   <div class="section-icon">🔌</div>
-   <div>
-    <h3>Connection Types</h3>
-    <p>Manage your network cable and connection categories</p>
-   </div>
-  </div>
- </div>
-
- <div class="add-box">
-  <h4>＋ Add New Connection Type</h4>
-
-  <div class="add-grid">
-   <div class="field wide">
-    <label>Connection Name</label>
-    <input id="newConnName" placeholder="Example: Fiber">
-   </div>
-
-   <div class="field">
-    <label>Color</label>
-    <input id="newConnColor" class="color-input" type="color" value="#19d69a">
-   </div>
-
-   <button class="btn btn-primary" onclick="addConnectionType()">＋ Add</button>
-  </div>
- </div>
-
- <div class="item-list" id="connectionTypeList"></div>
-
-</section>
-
-<!-- LIVE LINE -->
-<section class="section">
-
- <div class="section-head">
-  <div class="section-title">
-   <div class="section-icon">〰️</div>
-   <div>
-    <h3>Live Connection Line</h3>
-    <p>Customize how network connections appear on the map</p>
-   </div>
-  </div>
- </div>
-
- <div class="toggle-row">
-  <div>
-   <div class="toggle-title">Live Animation</div>
-   <div class="toggle-desc">Show moving dotted lines between connected locations</div>
-  </div>
-  <label class="switch">
-   <input type="checkbox" id="wireAnimation">
-   <span class="slider"></span>
-  </label>
- </div>
-
- <div class="toggle-row">
-  <div>
-   <div class="toggle-title">Dotted Line</div>
-   <div class="toggle-desc">Show connections as dotted lines instead of solid lines</div>
-  </div>
-  <label class="switch">
-   <input type="checkbox" id="wireDotted">
-   <span class="slider"></span>
-  </label>
- </div>
-
- <div class="grid" style="margin-top:17px">
-  <div class="field">
-   <label>Default Line Color</label>
-   <input type="color" class="color-input" id="wireColor">
-  </div>
-
-  <div class="field">
-   <label>Line Width</label>
-   <select id="wireWidth">
-    <option value="2">Thin — 2px</option>
-    <option value="3">Normal — 3px</option>
-    <option value="4">Medium — 4px</option>
-    <option value="5">Thick — 5px</option>
-    <option value="6">Extra Thick — 6px</option>
-   </select>
-  </div>
-
-  <div class="field">
-   <label>Line Opacity</label>
-   <select id="wireOpacity">
-    <option value=".4">40%</option>
-    <option value=".6">60%</option>
-    <option value=".8">80%</option>
-    <option value=".95">95%</option>
-    <option value="1">100%</option>
-   </select>
-  </div>
- </div>
-
- <div class="save-row">
-  <button class="btn btn-primary" onclick="saveWireSettings()">Save Line Settings</button>
- </div>
-
-</section>
-
-<div class="footer-note">
- ONE ONLINE · NETWORK MANAGEMENT SYSTEM
 </div>
 
-</main>
+<!-- CONNECTION MODAL -->
+<div class="modal-backdrop" id="connectionModal">
+  <div class="modal">
+    <h3 id="connectionModalTitle">Add Connection Type</h3>
+    <input type="hidden" id="connectionEditId">
+    <div class="field">
+      <label>Connection Name</label>
+      <input id="connectionName" placeholder="Example: Fiber">
+    </div>
+    <div class="field">
+      <label>Connection Color</label>
+      <input type="color" id="connectionColor" value="#19d69a">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-light" onclick="closeModal('connectionModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveConnection()">Save Connection</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-const K_ITEMS='one_online_map_items_v1';
-const K_VIEW='one_online_map_view_v1';
-const K_CT='one_online_connection_types_v1';
-const K_WIRE='one_online_map_wire_settings_v1';
+const K_ITEMS = 'one_online_map_items_v1';
+const K_DATA = 'one_online_map_data_v1';
+const K_VIEW = 'one_online_map_view_v1';
+const K_TYPES = 'one_online_map_types_v1';
+const K_CONNECTION_TYPES = 'one_online_connection_types_v1';
+const K_WIRE = 'one_online_map_wire_settings_v1';
 
-const defaultTypes=[
- {id:'mainbox',name:'Main Box',icon:'🗄️',color:'#e3a329',enabled:true},
- {id:'subbox',name:'Sub Box',icon:'📦',color:'#9b72e8',enabled:true},
- {id:'pole',name:'Pole',icon:'🗼',color:'#2797e8',enabled:true},
- {id:'customer',name:'Customer',icon:'🏠',color:'#19ad7b',enabled:true}
+const DEFAULT_TYPES = [
+  {id:'main_box',name:'Main Box',icon:'🗄️',color:'#e74c3c',enabled:true},
+  {id:'sub_box',name:'Sub Box',icon:'📦',color:'#2878d0',enabled:true},
+  {id:'pole',name:'Pole',icon:'🗼',color:'#e89b21',enabled:true},
+  {id:'customer',name:'Customer',icon:'🏠',color:'#12a66a',enabled:true}
 ];
 
-const defaultConnections=[
- {name:'Fiber',color:'#19d69a',enabled:true},
- {name:'Cable',color:'#e3a329',enabled:true},
- {name:'Wireless',color:'#3987ff',enabled:true}
+const DEFAULT_CONNECTIONS = [
+  {id:'fiber',name:'Fiber',color:'#19d69a',enabled:true},
+  {id:'cable',name:'Cable',color:'#2878d0',enabled:true},
+  {id:'wireless',name:'Wireless',color:'#e6a23c',enabled:true},
+  {id:'direct',name:'Direct Link',color:'#a855f7',enabled:true}
 ];
 
-function read(key, fallback){
- try{
-  let value=localStorage.getItem(key);
-  return value===null?fallback:JSON.parse(value);
- }catch(e){
-  return fallback;
- }
+function read(key,fallback){
+  try{
+    const value=localStorage.getItem(key);
+    return value===null?fallback:JSON.parse(value);
+  }catch(e){return fallback}
 }
-
-let locationTypes=read(K_ITEMS,defaultTypes);
-let connectionTypes=read(K_CT,defaultConnections);
-
-function saveLocationTypes(){
- localStorage.setItem(K_ITEMS,JSON.stringify(locationTypes));
- renderLocationTypes();
+function write(key,value){
+  try{
+    localStorage.setItem(key,JSON.stringify(value));
+    return true;
+  }catch(e){
+    toast('Could not save settings. Check browser storage permissions.');
+    return false;
+  }
 }
-
-function saveConnectionTypes(){
- localStorage.setItem(K_CT,JSON.stringify(connectionTypes));
- renderConnectionTypes();
+function getTypes(){
+  const saved=read(K_TYPES,null);
+  if(Array.isArray(saved)) return saved;
+  write(K_TYPES,DEFAULT_TYPES);
+  return DEFAULT_TYPES.map(x=>({...x}));
 }
-
-function escapeHTML(value){
- return String(value??'').replace(/[&<>"']/g,function(c){
-  return {
-   '&':'&amp;',
-   '<':'&lt;',
-   '>':'&gt;',
-   '"':'&quot;',
-   "'":'&#39;'
-  }[c];
- });
+function getConnections(){
+  const saved=read(K_CONNECTION_TYPES,null);
+  if(Array.isArray(saved)) return saved;
+  write(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS);
+  return DEFAULT_CONNECTIONS.map(x=>({...x}));
 }
+function toast(message){
+  const el=document.getElementById('toast');
+  el.textContent=message;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+}
+function goMap(){location.href='map.html'}
 
 /* MAP VIEW */
-
-function saveMapView(){
- let value=document.getElementById('mapView').value;
- localStorage.setItem(K_VIEW,JSON.stringify(value));
- alert('Map View Saved Successfully!');
+function selectView(view){
+  write(K_VIEW,view);
+  renderViews();
+  toast('Default map view saved!');
+}
+function renderViews(){
+  const current=read(K_VIEW,'road');
+  document.querySelectorAll('.view-card').forEach(card=>{
+    card.classList.toggle('active',card.dataset.view===current);
+  });
 }
 
 /* LOCATION TYPES */
-
-function renderLocationTypes(){
-
- let html='';
-
- locationTypes.forEach((item,index)=>{
-
-  html+=`
-   <div class="item-row">
-
-    <div class="item-left">
-
-     <div class="item-icon">${escapeHTML(item.icon||'📍')}</div>
-
-     <div>
-      <div class="item-name">${escapeHTML(item.name)}</div>
-
-      <div class="item-sub">
-       <span class="status ${item.enabled===false?'off':''}"></span>
-       ${item.enabled===false?'Hidden':'Active'}
-       · ${escapeHTML(item.id)}
+function renderTypes(){
+  const list=document.getElementById('typeList');
+  const types=getTypes();
+  if(!types.length){
+    list.innerHTML='<div class="empty">No location types added yet.</div>';
+    return;
+  }
+  list.innerHTML=types.map(t=>`
+    <div class="item ${t.enabled===false?'disabled':''}">
+      <div class="item-left">
+        <div class="item-icon" style="color:${safe(t.color)}">${safe(t.icon||'📍')}</div>
+        <div>
+          <div class="item-name">${safe(t.name)}</div>
+          <div class="item-meta">
+            <span class="color-dot" style="background:${safe(t.color)}"></span>
+            ${safe(t.color||'')} · ${t.enabled===false?'Hidden':'Visible'}
+          </div>
+        </div>
       </div>
-     </div>
-
-     <span style="
-      width:15px;
-      height:15px;
-      border-radius:50%;
-      background:${escapeHTML(item.color)};
-      border:1px solid #ddd;
-     "></span>
-
+      <div class="item-actions">
+        <button class="btn btn-light btn-small" onclick="editType('${safe(t.id)}')">Edit</button>
+        <button class="btn btn-light btn-small" onclick="toggleType('${safe(t.id)}')">${t.enabled===false?'Show':'Hide'}</button>
+        <button class="btn btn-danger btn-small" onclick="deleteType('${safe(t.id)}')">Delete</button>
+      </div>
     </div>
-
-    <div class="item-actions">
-
-     <button class="small-btn" onclick="editLocationType(${index})">Edit</button>
-
-     <button class="small-btn" onclick="toggleLocationType(${index})">
-      ${item.enabled===false?'Show':'Hide'}
-     </button>
-
-     <button class="small-btn delete" onclick="deleteLocationType(${index})">
-      Delete
-     </button>
-
-    </div>
-
-   </div>
-  `;
- });
-
- document.getElementById('locationTypeList').innerHTML=
-  html||'<div class="help">No location types found.</div>';
+  `).join('');
 }
-
-function addLocationType(){
-
- let name=document.getElementById('newTypeName').value.trim();
- let icon=document.getElementById('newTypeIcon').value.trim()||'📍';
- let color=document.getElementById('newTypeColor').value;
-
- if(!name)return alert('Location Type Name দিন।');
-
- let id=name.toLowerCase()
-  .replace(/[^a-z0-9]+/g,'_')
-  .replace(/^_|_$/g,'');
-
- if(!id)id='custom_'+Date.now();
-
- if(locationTypes.some(x=>x.id===id)){
-  id=id+'_'+Date.now();
- }
-
- locationTypes.push({
-  id,
-  name,
-  icon,
-  color,
-  enabled:true
- });
-
- document.getElementById('newTypeName').value='';
- document.getElementById('newTypeIcon').value='';
-
- saveLocationTypes();
+function openTypeModal(){
+  document.getElementById('typeModalTitle').textContent='Add Location Type';
+  document.getElementById('typeEditId').value='';
+  document.getElementById('typeName').value='';
+  document.getElementById('typeIcon').value='📍';
+  document.getElementById('typeColor').value='#087f5b';
+  openModal('typeModal');
 }
-
-function editLocationType(index){
-
- let item=locationTypes[index];
-
- let name=prompt('Location Type Name:',item.name);
- if(name===null)return;
- if(!name.trim())return alert('Name দিতে হবে।');
-
- let icon=prompt('Location Icon:',item.icon||'📍');
- let color=prompt('Color HEX:',item.color||'#888888');
-
- item.name=name.trim();
-
- if(icon!==null)item.icon=icon.trim()||'📍';
-
- if(color!==null && /^#[0-9a-f]{6}$/i.test(color)){
-  item.color=color;
- }
-
- saveLocationTypes();
+function editType(id){
+  const t=getTypes().find(x=>x.id===id);
+  if(!t)return;
+  document.getElementById('typeModalTitle').textContent='Edit Location Type';
+  document.getElementById('typeEditId').value=t.id;
+  document.getElementById('typeName').value=t.name;
+  document.getElementById('typeIcon').value=t.icon||'📍';
+  document.getElementById('typeColor').value=t.color||'#087f5b';
+  openModal('typeModal');
 }
-
-function toggleLocationType(index){
-
- locationTypes[index].enabled=
-  locationTypes[index].enabled===false?true:false;
-
- saveLocationTypes();
+function saveType(){
+  const id=document.getElementById('typeEditId').value;
+  const name=document.getElementById('typeName').value.trim();
+  const icon=document.getElementById('typeIcon').value.trim()||'📍';
+  const color=document.getElementById('typeColor').value;
+  if(!name){toast('Please enter a type name');return}
+  const types=getTypes();
+  if(types.some(t=>t.name.toLowerCase()===name.toLowerCase()&&t.id!==id)){
+    toast('This type name already exists');return;
+  }
+  if(id){
+    const t=types.find(x=>x.id===id);
+    if(t)Object.assign(t,{name,icon,color});
+  }else{
+    types.push({id:'type_'+Date.now(),name,icon,color,enabled:true});
+  }
+  if(write(K_TYPES,types)){
+    closeModal('typeModal');
+    renderTypes();
+    toast('Location type saved');
+  }
 }
-
-function deleteLocationType(index){
-
- let item=locationTypes[index];
-
- if(!confirm(item.name+' Type Delete করবেন?'))return;
-
- if(item.id==='customer' || item.id==='pole'){
-  if(!confirm('এই Type-এর সঙ্গে যুক্ত Location-এর Type পরিবর্তন হতে পারে। Continue?'))return;
- }
-
- locationTypes.splice(index,1);
-
- saveLocationTypes();
+function toggleType(id){
+  const types=getTypes();
+  const t=types.find(x=>x.id===id);
+  if(!t)return;
+  t.enabled=t.enabled===false;
+  write(K_TYPES,types);
+  renderTypes();
+  toast(t.enabled?'Location type enabled':'Location type hidden');
+}
+function deleteType(id){
+  const types=getTypes();
+  const t=types.find(x=>x.id===id);
+  if(!t)return;
+  if(!confirm('Delete "'+t.name+'"? Existing locations using this type may no longer show its custom marker style.'))return;
+  write(K_TYPES,types.filter(x=>x.id!==id));
+  renderTypes();
+  toast('Location type deleted');
 }
 
 /* CONNECTION TYPES */
-
-function renderConnectionTypes(){
-
- let html='';
-
- connectionTypes.forEach((item,index)=>{
-
-  html+=`
-   <div class="item-row">
-
-    <div class="item-left">
-
-     <span style="
-      width:17px;
-      height:17px;
-      border-radius:50%;
-      background:${escapeHTML(item.color)};
-      border:1px solid #ddd;
-     "></span>
-
-     <div>
-      <div class="item-name">${escapeHTML(item.name)}</div>
-
-      <div class="item-sub">
-       <span class="status ${item.enabled===false?'off':''}"></span>
-       ${item.enabled===false?'Hidden':'Active'}
+function renderConnections(){
+  const list=document.getElementById('connectionList');
+  const types=getConnections();
+  if(!types.length){
+    list.innerHTML='<div class="empty">No connection types added yet.</div>';
+    return;
+  }
+  list.innerHTML=types.map(t=>`
+    <div class="item ${t.enabled===false?'disabled':''}">
+      <div class="item-left">
+        <div class="item-icon"><span class="color-dot" style="width:22px;height:22px;background:${safe(t.color)}"></span></div>
+        <div>
+          <div class="item-name">${safe(t.name)}</div>
+          <div class="item-meta">
+            <span class="color-dot" style="background:${safe(t.color)}"></span>
+            ${safe(t.color||'')} · ${t.enabled===false?'Hidden':'Available'}
+          </div>
+        </div>
       </div>
-     </div>
-
+      <div class="item-actions">
+        <button class="btn btn-light btn-small" onclick="editConnection('${safe(t.id)}')">Edit</button>
+        <button class="btn btn-light btn-small" onclick="toggleConnection('${safe(t.id)}')">${t.enabled===false?'Show':'Hide'}</button>
+        <button class="btn btn-danger btn-small" onclick="deleteConnection('${safe(t.id)}')">Delete</button>
+      </div>
     </div>
-
-    <div class="item-actions">
-
-     <button class="small-btn" onclick="editConnectionType(${index})">Edit</button>
-
-     <button class="small-btn" onclick="toggleConnectionType(${index})">
-      ${item.enabled===false?'Show':'Hide'}
-     </button>
-
-     <button class="small-btn delete" onclick="deleteConnectionType(${index})">
-      Delete
-     </button>
-
-    </div>
-
-   </div>
-  `;
- });
-
- document.getElementById('connectionTypeList').innerHTML=
-  html||'<div class="help">No connection types found.</div>';
+  `).join('');
+}
+function openConnectionModal(){
+  document.getElementById('connectionModalTitle').textContent='Add Connection Type';
+  document.getElementById('connectionEditId').value='';
+  document.getElementById('connectionName').value='';
+  document.getElementById('connectionColor').value='#19d69a';
+  openModal('connectionModal');
+}
+function editConnection(id){
+  const t=getConnections().find(x=>x.id===id);
+  if(!t)return;
+  document.getElementById('connectionModalTitle').textContent='Edit Connection Type';
+  document.getElementById('connectionEditId').value=t.id;
+  document.getElementById('connectionName').value=t.name;
+  document.getElementById('connectionColor').value=t.color||'#19d69a';
+  openModal('connectionModal');
+}
+function saveConnection(){
+  const id=document.getElementById('connectionEditId').value;
+  const name=document.getElementById('connectionName').value.trim();
+  const color=document.getElementById('connectionColor').value;
+  if(!name){toast('Please enter a connection name');return}
+  const types=getConnections();
+  if(types.some(t=>t.name.toLowerCase()===name.toLowerCase()&&t.id!==id)){
+    toast('This connection type already exists');return;
+  }
+  if(id){
+    const t=types.find(x=>x.id===id);
+    if(t)Object.assign(t,{name,color});
+  }else{
+    types.push({id:'connection_'+Date.now(),name,color,enabled:true});
+  }
+  if(write(K_CONNECTION_TYPES,types)){
+    closeModal('connectionModal');
+    renderConnections();
+    toast('Connection type saved');
+  }
+}
+function toggleConnection(id){
+  const types=getConnections();
+  const t=types.find(x=>x.id===id);
+  if(!t)return;
+  t.enabled=t.enabled===false;
+  write(K_CONNECTION_TYPES,types);
+  renderConnections();
+  toast(t.enabled?'Connection type enabled':'Connection type hidden');
+}
+function deleteConnection(id){
+  const types=getConnections();
+  const t=types.find(x=>x.id===id);
+  if(!t)return;
+  if(!confirm('Delete connection type "'+t.name+'"? Existing connections may keep their saved type name.'))return;
+  write(K_CONNECTION_TYPES,types.filter(x=>x.id!==id));
+  renderConnections();
+  toast('Connection type deleted');
 }
 
-function addConnectionType(){
-
- let name=document.getElementById('newConnName').value.trim();
- let color=document.getElementById('newConnColor').value;
-
- if(!name)return alert('Connection Name দিন।');
-
- if(connectionTypes.some(x=>x.name.toLowerCase()===name.toLowerCase())){
-  return alert('এই Connection Type আগে থেকেই আছে।');
- }
-
- connectionTypes.push({
-  name,
-  color,
-  enabled:true
- });
-
- document.getElementById('newConnName').value='';
-
- saveConnectionTypes();
+/* WIRE SETTINGS */
+function getWireDefaults(){
+  return {
+    color:'#19d69a',
+    width:4,
+    opacity:.95,
+    speed:1.1,
+    animated:true,
+    dotted:true
+  };
+}
+function loadWire(){
+  const cfg={...getWireDefaults(),...read(K_WIRE,{})};
+  document.getElementById('animated').checked=cfg.animated!==false;
+  document.getElementById('dotted').checked=cfg.dotted!==false;
+  document.getElementById('lineColor').value=cfg.color||'#19d69a';
+  document.getElementById('lineWidth').value=cfg.width||4;
+  document.getElementById('lineOpacity').value=Math.round((cfg.opacity??.95)*100);
+  document.getElementById('lineSpeed').value=cfg.speed||1.1;
+  updateRange('lineWidth','widthValue');
+  updateRange('lineOpacity','opacityValue');
+  updateRange('lineSpeed','speedValue');
+  updateDemo();
+}
+function saveWire(){
+  const cfg={
+    color:document.getElementById('lineColor').value,
+    width:Number(document.getElementById('lineWidth').value),
+    opacity:Number(document.getElementById('lineOpacity').value)/100,
+    speed:Number(document.getElementById('lineSpeed').value),
+    animated:document.getElementById('animated').checked,
+    dotted:document.getElementById('dotted').checked
+  };
+  if(write(K_WIRE,cfg)){
+    updateDemo();
+    toast('Connection line settings saved');
+  }
+}
+function updateRange(inputId,labelId){
+  const value=document.getElementById(inputId).value;
+  const suffix=inputId==='lineWidth'?' px':inputId==='lineOpacity'?'%':'x';
+  document.getElementById(labelId).textContent=value+suffix;
+  updateDemo();
+}
+function updateDemo(){
+  const line=document.getElementById('demoWire');
+  if(!line)return;
+  const dotted=document.getElementById('dotted').checked;
+  const animated=document.getElementById('animated').checked;
+  const color=document.getElementById('lineColor').value;
+  const width=document.getElementById('lineWidth').value;
+  const speed=Number(document.getElementById('lineSpeed').value);
+  const opacity=Number(document.getElementById('lineOpacity').value)/100;
+  line.style.height=width+'px';
+  line.style.opacity=opacity;
+  line.style.background=dotted
+    ?`repeating-linear-gradient(90deg,${color} 0 3px,transparent 3px 11px)`
+    :color;
+  line.classList.toggle('still',!animated);
+  line.style.animationDuration=(1.1/speed)+'s';
 }
 
-function editConnectionType(index){
-
- let item=connectionTypes[index];
-
- let name=prompt('Connection Name:',item.name);
- if(name===null)return;
- if(!name.trim())return alert('Name দিতে হবে।');
-
- let color=prompt('Connection Color HEX:',item.color);
-
- item.name=name.trim();
-
- if(color!==null && /^#[0-9a-f]{6}$/i.test(color)){
-  item.color=color;
- }
-
- saveConnectionTypes();
+/* MODALS + HELPERS */
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function safe(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]));
 }
+document.querySelectorAll('.modal-backdrop').forEach(el=>{
+  el.addEventListener('click',e=>{
+    if(e.target===el)el.classList.remove('show');
+  });
+});
 
-function toggleConnectionType(index){
-
- connectionTypes[index].enabled=
-  connectionTypes[index].enabled===false?true:false;
-
- saveConnectionTypes();
+/* INIT */
+function init(){
+  getTypes();
+  getConnections();
+  renderViews();
+  renderTypes();
+  renderConnections();
+  loadWire();
 }
-
-function deleteConnectionType(index){
-
- if(!confirm('এই Connection Type Delete করবেন?'))return;
-
- connectionTypes.splice(index,1);
-
- saveConnectionTypes();
-}
-
-/* LIVE LINE SETTINGS */
-
-function loadWireSettings(){
-
- let settings=read(K_WIRE,{
-  color:'#19d69a',
-  width:4,
-  opacity:.95,
-  animated:true,
-  dotted:true
- });
-
- document.getElementById('wireColor').value=settings.color||'#19d69a';
- document.getElementById('wireWidth').value=String(settings.width||4);
- document.getElementById('wireOpacity').value=String(settings.opacity??.95);
- document.getElementById('wireAnimation').checked=settings.animated!==false;
- document.getElementById('wireDotted').checked=settings.dotted!==false;
-}
-
-function saveWireSettings(){
-
- let settings={
-  color:document.getElementById('wireColor').value,
-  width:Number(document.getElementById('wireWidth').value)||4,
-  opacity:Number(document.getElementById('wireOpacity').value)||.95,
-  animated:document.getElementById('wireAnimation').checked,
-  dotted:document.getElementById('wireDotted').checked
- };
-
- localStorage.setItem(K_WIRE,JSON.stringify(settings));
-
- alert('Connection Line Settings Saved!');
-}
-
-/* INITIAL LOAD */
-
-document.getElementById('mapView').value=
- read(K_VIEW,'road');
-
-renderLocationTypes();
-renderConnectionTypes();
-loadWireSettings();
-
+init();
 </script>
-
 </body>
 </html>
