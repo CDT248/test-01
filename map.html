@@ -1,338 +1,336 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>ONE ONLINE | Network Map</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 :root{
-  --bg:#07111f;
-  --panel:#101d30;
-  --panel2:#17263c;
-  --text:#edf5ff;
-  --muted:#91a5bf;
-  --line:#263b55;
-  --primary:#168bff;
-  --green:#19d69a;
-  --danger:#f05252;
+ --bg:#07111f;
+ --panel:#101d30;
+ --text:#edf5ff;
+ --muted:#91a5bf;
+ --line:#263b55;
+ --primary:#168bff;
+ --green:#19d69a;
+ --danger:#f05252;
 }
 *{box-sizing:border-box}
 html,body{
-  margin:0;width:100%;height:100%;
-  overflow:hidden;background:var(--bg);
-  color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:var(--bg);color:var(--text);
+ font-family:Arial,Helvetica,sans-serif
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 #app{height:100dvh;width:100%;position:relative;overflow:hidden}
-#map{
-  position:absolute;inset:0;
-  width:100%;height:100%;
-  background:#0b1728;
-  z-index:1;
-}
+#map{position:absolute;inset:0;z-index:1;background:#0b1728}
+
 .topbar{
-  position:absolute;z-index:500;
-  top:12px;left:12px;right:12px;
-  min-height:56px;
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;padding:9px 12px;
-  background:rgba(8,19,34,.94);
-  border:1px solid rgba(130,165,205,.22);
-  border-radius:15px;
-  box-shadow:0 8px 30px #0006;
-  backdrop-filter:blur(12px);
+ position:absolute;z-index:500;top:12px;left:12px;right:12px;
+ min-height:56px;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;padding:9px 12px;
+ background:rgba(8,19,34,.95);
+ border:1px solid #ffffff25;border-radius:15px;
+ box-shadow:0 8px 30px #0006;backdrop-filter:blur(12px)
 }
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand-logo{
-  width:36px;height:36px;border-radius:11px;
-  display:grid;place-items:center;
-  color:white;font-weight:900;font-size:19px;
-  background:linear-gradient(135deg,#168bff,#13c99a);
-  flex-shrink:0;
+ width:36px;height:36px;border-radius:11px;
+ display:grid;place-items:center;color:white;
+ font-weight:900;font-size:19px;flex-shrink:0;
+ background:linear-gradient(135deg,#168bff,#13c99a)
 }
 .brand-title{font-weight:800;font-size:14px;letter-spacing:.5px}
 .brand-sub{font-size:10px;color:var(--muted);margin-top:3px}
 .top-actions{display:flex;align-items:center;gap:7px}
 .btn{
-  border:1px solid var(--line);
-  background:#172840;color:var(--text);
-  border-radius:10px;padding:10px 13px;
-  font-size:12px;font-weight:700;
+ border:1px solid var(--line);background:#172840;color:var(--text);
+ border-radius:10px;padding:10px 13px;font-size:12px;font-weight:700
 }
-.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:white}
 .btn.green{background:#087d5b;border-color:#0a9a70;color:white}
 .btn.red{background:#9e303b;border-color:#b43b48;color:white}
 .btn:active{transform:scale(.97)}
 #editBtn.active{background:#087d5b;border-color:#19d69a}
 #addTop{display:none}
+
 .map-tools{
-  position:absolute;z-index:450;
-  right:12px;top:86px;
-  display:flex;flex-direction:column;gap:8px;
+ position:absolute;z-index:450;right:12px;top:86px;
+ display:flex;flex-direction:column;gap:8px
 }
 .map-tool{
-  width:42px;height:42px;border-radius:12px;
-  border:1px solid #ffffff24;
-  color:white;background:#0b1b30eF;
-  font-size:17px;box-shadow:0 5px 16px #0005;
+ width:42px;height:42px;border-radius:12px;
+ border:1px solid #ffffff24;color:white;
+ background:#0b1b30ef;font-size:17px;box-shadow:0 5px 16px #0005
 }
 .status-pill{
-  position:absolute;z-index:450;
-  left:12px;bottom:18px;
-  padding:8px 12px;border-radius:30px;
-  background:#07182bdf;border:1px solid #ffffff22;
-  color:#b9cce2;font-size:11px;
-  pointer-events:none;
+ position:absolute;z-index:450;left:12px;bottom:18px;
+ padding:8px 12px;border-radius:30px;
+ background:#07182bdf;border:1px solid #ffffff22;
+ color:#b9cce2;font-size:11px;pointer-events:none
 }
 #toast{
-  position:absolute;z-index:1200;
-  left:50%;bottom:65px;transform:translateX(-50%);
-  background:#10243b;color:#fff;
-  border:1px solid #ffffff2b;border-radius:12px;
-  padding:11px 16px;font-size:12px;
-  box-shadow:0 8px 25px #0008;
-  display:none;max-width:90%;text-align:center;
+ position:absolute;z-index:1200;left:50%;bottom:65px;
+ transform:translateX(-50%);background:#10243b;color:white;
+ border:1px solid #ffffff2b;border-radius:12px;
+ padding:11px 16px;font-size:12px;display:none;
+ max-width:90%;text-align:center;box-shadow:0 8px 25px #0008
 }
+
 .modal-backdrop{
-  display:none;position:absolute;inset:0;z-index:1000;
-  background:rgba(0,0,0,.67);
-  align-items:center;justify-content:center;
-  padding:14px;
+ display:none;position:absolute;inset:0;z-index:1000;
+ background:rgba(0,0,0,.67);
+ align-items:center;justify-content:center;padding:14px
 }
 .modal-backdrop.show{display:flex}
 .modal{
-  width:min(520px,100%);
-  max-height:88dvh;overflow:auto;
-  background:#101d30;border:1px solid #344b67;
-  border-radius:18px;padding:18px;
-  box-shadow:0 20px 70px #000b;
+ width:min(520px,100%);max-height:88dvh;overflow:auto;
+ background:#101d30;border:1px solid #344b67;
+ border-radius:18px;padding:18px;box-shadow:0 20px 70px #000b
 }
 .modal-head{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;margin-bottom:16px;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin-bottom:16px
 }
 .modal-head h2{font-size:17px;margin:0}
 .close-btn{
-  width:32px;height:32px;border:0;border-radius:9px;
-  background:#263951;color:white;font-size:18px;
+ width:32px;height:32px;border:0;border-radius:9px;
+ background:#263951;color:white;font-size:18px
 }
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field.full{grid-column:1/-1}
 .field label{font-size:11px;color:#a9bdd4;font-weight:700}
 .field input,.field select,.field textarea{
-  width:100%;min-width:0;
-  background:#091729;border:1px solid #304660;
-  border-radius:9px;padding:11px 10px;
-  color:#f1f6ff;outline:none;font-size:13px;
+ width:100%;min-width:0;background:#091729;
+ border:1px solid #304660;border-radius:9px;
+ padding:11px 10px;color:#f1f6ff;outline:none;font-size:13px
 }
 .field input:focus,.field select:focus,.field textarea:focus{
-  border-color:#168bff;
-  box-shadow:0 0 0 2px #168bff22;
+ border-color:#168bff;box-shadow:0 0 0 2px #168bff22
 }
 .field textarea{resize:vertical;min-height:65px}
 .location-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .choose-btn{width:100%;margin-top:7px}
 .form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+
 .info-title{display:flex;align-items:center;gap:10px}
 .info-icon{
-  width:42px;height:42px;border-radius:12px;
-  display:grid;place-items:center;font-size:22px;
-  background:#20344d;
+ width:42px;height:42px;border-radius:12px;
+ display:grid;place-items:center;font-size:22px;background:#20344d
 }
 .info-name{font-size:17px;font-weight:800}
 .info-type{font-size:11px;color:var(--muted);margin-top:4px}
 .info-list{display:grid;gap:0;margin:15px 0}
 .info-row{
-  display:flex;justify-content:space-between;gap:15px;
-  padding:11px 0;border-bottom:1px solid #ffffff12;
-  font-size:12px;
+ display:flex;justify-content:space-between;gap:15px;
+ padding:11px 0;border-bottom:1px solid #ffffff12;font-size:12px
 }
 .info-row span:first-child{color:#9db0c8}
 .info-row span:last-child{text-align:right;overflow-wrap:anywhere}
 .info-actions{display:none;gap:8px;margin-top:16px}
 .info-actions.show{display:flex}
 .info-actions button{flex:1}
+
 .child-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .child-option{
-  min-height:86px;border:1px solid #304761;
-  border-radius:13px;background:#172941;color:white;
-  font-weight:700;font-size:13px;
+ min-height:86px;border:1px solid #304761;
+ border-radius:13px;background:#172941;color:white;
+ font-weight:700;font-size:13px
 }
 .child-option span{display:block;font-size:25px;margin-bottom:7px}
+
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{
-  background:#102139;color:#fff;
+ background:#102139;color:white
 }
-.leaflet-popup-content{margin:10px 13px}
 .leaflet-control-zoom a{
-  background:#102139!important;color:white!important;
-  border-color:#40546b!important;
+ background:#102139!important;color:white!important;
+ border-color:#40546b!important
 }
 .leaflet-control-attribution{font-size:9px!important}
+
+/* LIVE FIBER ANIMATION */
+.fiber-base{
+ filter:drop-shadow(0 0 3px currentColor)
+}
+.fiber-glow{
+ filter:drop-shadow(0 0 7px currentColor)
+}
+.fiber-flow{
+ stroke-linecap:round;
+ stroke-linejoin:round;
+ animation:fiberDataFlow var(--fiber-duration,2.5s) linear infinite;
+ will-change:stroke-dashoffset;
+}
+.fiber-flow-glow{
+ stroke-linecap:round;
+ animation:fiberDataFlow var(--fiber-duration,2.5s) linear infinite;
+ filter:drop-shadow(0 0 5px currentColor);
+ will-change:stroke-dashoffset;
+}
+@keyframes fiberDataFlow{
+ from{stroke-dashoffset:0}
+ to{stroke-dashoffset:-100}
+}
+@media(prefers-reduced-motion:reduce){
+ .fiber-flow,.fiber-flow-glow{animation:none!important}
+}
+
 @media(max-width:600px){
-  .topbar{top:8px;left:8px;right:8px;padding:8px 9px;min-height:51px}
-  .brand-logo{width:32px;height:32px}
-  .brand-title{font-size:12px}
-  .brand-sub{font-size:9px}
-  .btn{padding:9px 10px;font-size:11px}
-  .map-tools{top:72px;right:8px}
-  .map-tool{width:38px;height:38px}
-  .status-pill{left:8px;bottom:12px;font-size:10px}
-  .modal-backdrop{padding:0;align-items:flex-end}
-  .modal{
-    width:100%;max-height:88dvh;
-    border-radius:19px 19px 0 0;
-    padding:17px 15px calc(18px + env(safe-area-inset-bottom));
-  }
-  .form-grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .info-actions{flex-wrap:wrap}
-  .info-actions button{min-width:42%}
-  .brand-sub{max-width:140px}
+ .topbar{top:8px;left:8px;right:8px;padding:8px 9px;min-height:51px}
+ .brand-logo{width:32px;height:32px}
+ .brand-title{font-size:12px}
+ .brand-sub{font-size:9px}
+ .btn{padding:9px 10px;font-size:11px}
+ .map-tools{top:72px;right:8px}
+ .map-tool{width:38px;height:38px}
+ .status-pill{left:8px;bottom:12px;font-size:10px}
+ .modal-backdrop{padding:0;align-items:flex-end}
+ .modal{
+  width:100%;max-height:88dvh;border-radius:19px 19px 0 0;
+  padding:17px 15px calc(18px + env(safe-area-inset-bottom))
+ }
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .info-actions{flex-wrap:wrap}
+ .info-actions button{min-width:42%}
 }
 </style>
 </head>
 
 <body>
 <div id="app">
-  <div id="map"></div>
+ <div id="map"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">O</div>
-      <div>
-        <div class="brand-title">ONE ONLINE</div>
-        <div class="brand-sub">NETWORK MAP MANAGEMENT</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button class="btn" id="settingsBtn">⚙ Settings</button>
-      <button class="btn primary" id="editBtn">✎ Edit Mode</button>
-      <button class="btn green" id="addTop">＋ Add</button>
-    </div>
-  </header>
-
-  <div class="map-tools">
-    <button class="map-tool" id="zoomIn" title="Zoom in">＋</button>
-    <button class="map-tool" id="zoomOut" title="Zoom out">－</button>
-    <button class="map-tool" id="myView" title="Default view">⌖</button>
+ <header class="topbar">
+  <div class="brand">
+   <div class="brand-logo">O</div>
+   <div>
+    <div class="brand-title">ONE ONLINE</div>
+    <div class="brand-sub">NETWORK MAP MANAGEMENT</div>
+   </div>
   </div>
-
-  <div class="status-pill" id="statusPill">View Mode · Click a location to see information</div>
-  <div id="toast"></div>
-
-  <!-- LOCATION FORM -->
-  <div class="modal-backdrop" id="formBackdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="formTitle">Add Location</h2>
-        <button class="close-btn" onclick="closeModal('formBackdrop')">×</button>
-      </div>
-      <form id="locationForm">
-        <div class="form-grid">
-          <div class="field full">
-            <label id="nameLabel">Name</label>
-            <input id="itemName" required placeholder="Enter name">
-          </div>
-
-          <div class="field full" id="ipField" style="display:none">
-            <label>Customer IP</label>
-            <input id="itemIp" placeholder="Example: 192.168.1.10">
-          </div>
-
-          <div class="field full" id="codeField" style="display:none">
-            <label id="codeLabel">Box Code</label>
-            <input id="itemCode" placeholder="Enter code">
-          </div>
-
-          <div class="field full" id="sourceField">
-            <label id="sourceLabel">Source</label>
-            <select id="itemSource">
-              <option value="">No Source / Root Location</option>
-            </select>
-          </div>
-
-          <div class="field full">
-            <label>Location — Latitude & Longitude</label>
-            <div class="location-row">
-              <input id="itemLat" type="number" step="any" placeholder="Latitude" required>
-              <input id="itemLng" type="number" step="any" placeholder="Longitude" required>
-            </div>
-            <button type="button" class="btn choose-btn" id="chooseLocation">📍 Choose on Map</button>
-          </div>
-
-          <div class="field full">
-            <label id="addressLabel">Address</label>
-            <textarea id="itemAddress" placeholder="Enter address"></textarea>
-          </div>
-
-          <div class="field full">
-            <label>Note (Optional)</label>
-            <textarea id="itemNote" placeholder="Additional information"></textarea>
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn" onclick="closeModal('formBackdrop')">Cancel</button>
-          <button type="submit" class="btn primary">Save</button>
-        </div>
-      </form>
-    </div>
+  <div class="top-actions">
+   <button class="btn" id="settingsBtn">⚙ Settings</button>
+   <button class="btn primary" id="editBtn">✎ Edit Mode</button>
+   <button class="btn green" id="addTop">＋ Add</button>
   </div>
+ </header>
 
-  <!-- INFORMATION -->
-  <div class="modal-backdrop" id="infoBackdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="info-title">
-          <div class="info-icon" id="infoIcon">📦</div>
-          <div>
-            <div class="info-name" id="infoName">Location Name</div>
-            <div class="info-type" id="infoType">Main Box</div>
-          </div>
-        </div>
-        <button class="close-btn" onclick="closeModal('infoBackdrop')">×</button>
-      </div>
-      <div class="info-list" id="infoList"></div>
-      <div class="info-actions" id="infoActions">
-        <button class="btn primary" id="infoEdit">✎ Edit</button>
-        <button class="btn green" id="infoAdd">＋ Add</button>
-        <button class="btn red" id="infoDelete">Delete</button>
-      </div>
-      <div class="form-actions">
-        <button class="btn" onclick="closeModal('infoBackdrop')">Close</button>
-      </div>
-    </div>
-  </div>
+ <div class="map-tools">
+  <button class="map-tool" id="zoomIn">＋</button>
+  <button class="map-tool" id="zoomOut">－</button>
+  <button class="map-tool" id="myView">⌖</button>
+ </div>
 
-  <!-- CHILD PICKER -->
-  <div class="modal-backdrop" id="childBackdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h2>Add New Connection</h2>
-        <button class="close-btn" onclick="closeModal('childBackdrop')">×</button>
+ <div class="status-pill" id="statusPill">View Mode · Click a location</div>
+ <div id="toast"></div>
+
+ <!-- ADD / EDIT FORM -->
+ <div class="modal-backdrop" id="formBackdrop">
+  <div class="modal">
+   <div class="modal-head">
+    <h2 id="formTitle">Add Location</h2>
+    <button class="close-btn" onclick="closeModal('formBackdrop')">×</button>
+   </div>
+   <form id="locationForm">
+    <div class="form-grid">
+     <div class="field full">
+      <label id="nameLabel">Name</label>
+      <input id="itemName" required placeholder="Enter name">
+     </div>
+
+     <div class="field full" id="ipField" style="display:none">
+      <label>Customer IP</label>
+      <input id="itemIp" placeholder="Example: 192.168.1.10">
+     </div>
+
+     <div class="field full" id="codeField" style="display:none">
+      <label id="codeLabel">Box Code</label>
+      <input id="itemCode" placeholder="Enter code">
+     </div>
+
+     <div class="field full">
+      <label id="sourceLabel">Source</label>
+      <select id="itemSource">
+       <option value="">No Source / Root Location</option>
+      </select>
+     </div>
+
+     <div class="field full">
+      <label>Location — Latitude & Longitude</label>
+      <div class="location-row">
+       <input id="itemLat" type="number" step="any" placeholder="Latitude" required>
+       <input id="itemLng" type="number" step="any" placeholder="Longitude" required>
       </div>
-      <p style="color:#a9bdd4;font-size:12px;margin-top:0" id="childSubtitle">
-        Select what you want to add.
-      </p>
-      <div class="child-options" id="childOptions"></div>
+      <button type="button" class="btn choose-btn" id="chooseLocation">📍 Choose on Map</button>
+     </div>
+
+     <div class="field full">
+      <label>Address</label>
+      <textarea id="itemAddress" placeholder="Enter address"></textarea>
+     </div>
+
+     <div class="field full">
+      <label>Note (Optional)</label>
+      <textarea id="itemNote" placeholder="Additional information"></textarea>
+     </div>
     </div>
+    <div class="form-actions">
+     <button type="button" class="btn" onclick="closeModal('formBackdrop')">Cancel</button>
+     <button type="submit" class="btn primary">Save</button>
+    </div>
+   </form>
   </div>
+ </div>
+
+ <!-- LOCATION INFORMATION -->
+ <div class="modal-backdrop" id="infoBackdrop">
+  <div class="modal">
+   <div class="modal-head">
+    <div class="info-title">
+     <div class="info-icon" id="infoIcon">📦</div>
+     <div>
+      <div class="info-name" id="infoName">Location Name</div>
+      <div class="info-type" id="infoType">Main Box</div>
+     </div>
+    </div>
+    <button class="close-btn" onclick="closeModal('infoBackdrop')">×</button>
+   </div>
+   <div class="info-list" id="infoList"></div>
+   <div class="info-actions" id="infoActions">
+    <button class="btn primary" id="infoEdit">✎ Edit</button>
+    <button class="btn green" id="infoAdd">＋ Add</button>
+    <button class="btn red" id="infoDelete">Delete</button>
+   </div>
+   <div class="form-actions">
+    <button class="btn" onclick="closeModal('infoBackdrop')">Close</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- CHILD TYPE PICKER -->
+ <div class="modal-backdrop" id="childBackdrop">
+  <div class="modal">
+   <div class="modal-head">
+    <h2>Add New Connection</h2>
+    <button class="close-btn" onclick="closeModal('childBackdrop')">×</button>
+   </div>
+   <p style="color:#a9bdd4;font-size:12px;margin-top:0" id="childSubtitle">
+    Select what you want to add.
+   </p>
+   <div class="child-options" id="childOptions"></div>
+  </div>
+ </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
-/* ==========================================================
-   ONE ONLINE NETWORK MAP
-   Existing Setting HTML localStorage keys are supported.
-========================================================== */
-
+/* SETTINGS STORAGE KEYS */
 const K_VIEW='one_online_map_view_v1';
 const K_TYPES='one_online_map_types_v1';
 const K_CONNECTION_TYPES='one_online_connection_types_v1';
@@ -355,14 +353,6 @@ const DEFAULT_CONNECTIONS=[
  {id:'direct',name:'Direct Link',color:'#a855f7',enabled:true}
 ];
 
-const TYPE_INFO={
- main_box:{name:'Main Box',icon:'🗄️',code:'Box Code'},
- sub_box:{name:'Sub Box',icon:'📦',code:'Box Code'},
- pole:{name:'Pole',icon:'🗼',code:'Pole Box Code'},
- customer:{name:'Customer',icon:'🏠',code:''}
-};
-
-/* Which child types can be created from each parent */
 const ALLOWED_CHILDREN={
  main_box:['main_box','sub_box','customer'],
  sub_box:['sub_box','customer'],
@@ -381,44 +371,38 @@ let data=loadData();
 let editMode=false;
 let selectedId=null;
 let editingId=null;
-let pendingParentId=null;
 let pickingLocation=false;
 let markers={};
 let connectionLayers=[];
 
 function readJSON(key,fallback){
- try{
-  const value=JSON.parse(localStorage.getItem(key));
-  return value ?? fallback;
- }catch(e){return fallback}
+ try{return JSON.parse(localStorage.getItem(key))??fallback}
+ catch(e){return fallback}
+}
+function makeId(){
+ return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+function loadData(){
+ const saved=readJSON(DATA_KEY,null);
+ if(saved&&Array.isArray(saved.items)){
+  return {items:saved.items||[],connections:saved.connections||[]};
+ }
+ const old=readJSON(ITEMS_KEY,[]);
+ if(Array.isArray(old)){
+  return {
+   items:old,
+   connections:old.filter(x=>x.parentId).map(x=>({
+    id:makeId(),from:x.parentId,to:x.id,type:'fiber'
+   }))
+  };
+ }
+ return {items:[],connections:[]};
 }
 function saveData(){
  localStorage.setItem(DATA_KEY,JSON.stringify(data));
  localStorage.setItem(ITEMS_KEY,JSON.stringify(data.items));
 }
-function loadData(){
- let saved=readJSON(DATA_KEY,null);
- if(saved && Array.isArray(saved.items)){
-  return {
-   items:saved.items||[],
-   connections:saved.connections||[]
-  };
- }
- let old=readJSON(ITEMS_KEY,[]);
- if(Array.isArray(old)){
-  let connections=[];
-  old.forEach(item=>{
-   if(item.parentId)connections.push({
-    id:makeId(),from:item.parentId,to:item.id,type:'fiber'
-   });
-  });
-  return {items:old,connections};
- }
- return {items:[],connections:[]};
-}
-function makeId(){
- return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-}
+function getItem(id){return data.items.find(x=>x.id===id)}
 function getType(id){
  return types.find(t=>t.id===id)||DEFAULT_TYPES.find(t=>t.id===id)||{
   id,name:id,icon:'📍',color:'#168bff',enabled:true
@@ -426,30 +410,30 @@ function getType(id){
 }
 function typeName(id){return getType(id).name}
 function typeIcon(id){return getType(id).icon}
-function getItem(id){return data.items.find(x=>x.id===id)}
 function getParent(item){
  if(!item)return null;
  const edge=data.connections.find(c=>c.to===item.id);
  return edge?getItem(edge.from):null;
 }
 function getChildren(id){
- return data.connections.filter(c=>c.from===id).map(c=>getItem(c.to)).filter(Boolean);
+ return data.connections.filter(c=>c.from===id)
+  .map(c=>getItem(c.to)).filter(Boolean);
 }
-function allowedChildren(type){
- return ALLOWED_CHILDREN[type]||[];
-}
-function enabledTypes(){
- return types.filter(t=>t.enabled!==false);
-}
+function allowedChildren(type){return ALLOWED_CHILDREN[type]||[]}
 function toast(message){
  const el=document.getElementById('toast');
  el.textContent=message;el.style.display='block';
  clearTimeout(toast.timer);
  toast.timer=setTimeout(()=>el.style.display='none',2600);
 }
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+ }[c]));
+}
 
 /* MAP */
-const map=L.map('map',{zoomControl:false,preferCanvas:true})
+const map=L.map('map',{zoomControl:false,preferCanvas:false})
  .setView([23.8103,90.4125],7);
 
 const road=L.tileLayer(
@@ -467,13 +451,13 @@ const hybrid=L.layerGroup([
   {maxZoom:19}
  )
 ]);
-let networkLayer=L.layerGroup();
-let currentView='road';
+const networkLayer=L.layerGroup();
 
 function applyMapView(){
  const setting=readJSON(K_VIEW,{});
- let view=typeof setting==='string'?setting:(setting.view||setting.type||'road');
- currentView=view;
+ const view=typeof setting==='string'
+  ?setting:(setting.view||setting.type||'road');
+
  [road,satellite,hybrid,networkLayer].forEach(layer=>{
   if(map.hasLayer(layer))map.removeLayer(layer);
  });
@@ -482,9 +466,8 @@ function applyMapView(){
  else if(view==='network')networkLayer.addTo(map);
  else road.addTo(map);
 }
-applyMapView();
 
-/* ICON MARKERS */
+/* MARKERS */
 function makeMarkerIcon(item){
  const t=getType(item.type);
  return L.divIcon({
@@ -495,24 +478,22 @@ function makeMarkerIcon(item){
    background:${t.color};border:2px solid white;
    box-shadow:0 4px 13px #0008;
    font-size:20px;color:white
-  ">${t.icon}</div>`,
+  ">${escapeHTML(t.icon)}</div>`,
   iconSize:[38,38],iconAnchor:[19,19]
  });
 }
-
 function drawMarkers(){
  Object.values(markers).forEach(marker=>map.removeLayer(marker));
  markers={};
 
  data.items.forEach(item=>{
   if(!Number.isFinite(Number(item.lat))||!Number.isFinite(Number(item.lng)))return;
+
   const marker=L.marker([Number(item.lat),Number(item.lng)],{
-   icon:makeMarkerIcon(item),
-   draggable:editMode
+   icon:makeMarkerIcon(item),draggable:editMode
   }).addTo(map);
 
   marker.on('click',()=>showInfo(item.id));
-
   marker.on('dragend',e=>{
    if(!editMode)return;
    const p=e.target.getLatLng();
@@ -521,86 +502,102 @@ function drawMarkers(){
    saveData();drawConnections();
    toast('Location updated');
   });
-
   markers[item.id]=marker;
  });
 }
 
-/* SMOOTH FIBER CONNECTION ANIMATION */
+/* LIVE CONNECTION LINES */
 function drawConnections(){
  connectionLayers.forEach(layer=>map.removeLayer(layer));
  connectionLayers=[];
 
+ const animationEnabled=wire.animated!==false;
+ const dotted=wire.dotted!==false;
+ const speed=Math.max(.2,Number(wire.speed)||1.1);
+ const duration=Math.max(.45,3.5/speed);
+ const width=Math.max(1,Number(wire.width)||4);
+ const opacity=Math.min(1,Math.max(.1,Number(wire.opacity)||.95));
+
+ connectionTypes=readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS);
+
  data.connections.forEach(conn=>{
-  const from=getItem(conn.from),to=getItem(conn.to);
+  const from=getItem(conn.from);
+  const to=getItem(conn.to);
   if(!from||!to)return;
-  if(!from.lat||!from.lng||!to.lat||!to.lng)return;
+
+  const coords=[
+   [Number(from.lat),Number(from.lng)],
+   [Number(to.lat),Number(to.lng)]
+  ];
+  if(coords.some(p=>!Number.isFinite(p[0])||!Number.isFinite(p[1])))return;
 
   const connType=connectionTypes.find(t=>t.id===conn.type);
   const color=connType?.color||wire.color||'#19d69a';
-  const width=Number(wire.width)||4;
-  const opacity=Number(wire.opacity)||.95;
 
-  /* soft outer glow */
-  const glow=L.polyline([
-   [Number(from.lat),Number(from.lng)],
-   [Number(to.lat),Number(to.lng)]
-  ],{
-   color,weight:width+7,opacity:.13,
-   lineCap:'round',lineJoin:'round'
+  /* Soft outer glow */
+  const glow=L.polyline(coords,{
+   color,weight:width+9,opacity:.13,
+   lineCap:'round',lineJoin:'round',
+   interactive:false,className:'fiber-glow'
   }).addTo(map);
+  connectionLayers.push(glow);
 
-  /* base fiber line */
-  const base=L.polyline([
-   [Number(from.lat),Number(from.lng)],
-   [Number(to.lat),Number(to.lng)]
-  ],{
+  /* Main solid connection line */
+  const base=L.polyline(coords,{
    color,weight:width,opacity,
-   lineCap:'round',lineJoin:'round'
+   lineCap:'round',lineJoin:'round',
+   interactive:false,className:'fiber-base'
   }).addTo(map);
+  connectionLayers.push(base);
 
-  connectionLayers.push(glow,base);
-
-  /* flowing dashed line */
-  if(wire.animated!==false){
-   const flow=L.polyline([
-    [Number(from.lat),Number(from.lng)],
-    [Number(to.lat),Number(to.lng)]
-   ],{
-    color:'#ffffff',weight:Math.max(2,width*.55),
-    opacity:.85,dashArray:'2 15',
-    lineCap:'round',className:'fiber-flow'
+  if(animationEnabled){
+   /*
+    * Moving illuminated data particles.
+    * Source = first coordinate.
+    * Destination = second coordinate.
+    * Negative dash offset makes the particles travel
+    * along the connection towards the destination.
+    */
+   const flow=L.polyline(coords,{
+    color:'#ffffff',
+    weight:Math.max(2,width*.8),
+    opacity:.98,
+    dashArray:dotted?'1 17':'1 25',
+    lineCap:'round',
+    lineJoin:'round',
+    interactive:false,
+    className:'fiber-flow'
    }).addTo(map);
+
+   flow.getElement()?.style.setProperty('--fiber-duration',duration+'s');
    connectionLayers.push(flow);
+
+   /* Additional colored light moving with the white dots */
+   const flowGlow=L.polyline(coords,{
+    color,
+    weight:Math.max(3,width*1.3),
+    opacity:.65,
+    dashArray:'1 24',
+    lineCap:'round',
+    interactive:false,
+    className:'fiber-flow-glow'
+   }).addTo(map);
+
+   flowGlow.getElement()?.style.setProperty('--fiber-duration',duration+'s');
+   connectionLayers.push(flowGlow);
   }
  });
-
- startFiberAnimation();
 }
 
-/* CSS dash movement is smoother than repeatedly redrawing lines */
-let fiberStyle=document.getElementById('fiberStyle');
-if(!fiberStyle){
- fiberStyle=document.createElement('style');
- fiberStyle.id='fiberStyle';
- document.head.appendChild(fiberStyle);
-}
-function startFiberAnimation(){
+/* Refresh SVG style after Leaflet has created paths */
+function refreshFiberAnimation(){
  const speed=Math.max(.2,Number(wire.speed)||1.1);
- const duration=Math.max(.8,4/speed);
- fiberStyle.textContent=`
-  .fiber-flow{
-   animation:fiberDash ${duration}s linear infinite;
-   will-change:stroke-dashoffset;
-  }
-  @keyframes fiberDash{
-   from{stroke-dashoffset:0}
-   to{stroke-dashoffset:-68}
-  }
- `;
+ const duration=Math.max(.45,3.5/speed);
+ document.querySelectorAll('.fiber-flow,.fiber-flow-glow').forEach(el=>{
+  el.style.setProperty('--fiber-duration',duration+'s');
+ });
 }
 
-/* MAP RENDER */
 function renderAll(){
  types=readJSON(K_TYPES,DEFAULT_TYPES);
  connectionTypes=readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS);
@@ -608,20 +605,21 @@ function renderAll(){
  drawMarkers();
  drawConnections();
  updateModeUI();
+ setTimeout(refreshFiberAnimation,30);
 }
+
+/* MODE */
 function updateModeUI(){
  document.getElementById('editBtn').classList.toggle('active',editMode);
- document.getElementById('editBtn').textContent=editMode?'✓ Edit Mode ON':'✎ Edit Mode';
+ document.getElementById('editBtn').textContent=
+  editMode?'✓ Edit Mode ON':'✎ Edit Mode';
  document.getElementById('addTop').style.display=editMode?'block':'none';
  document.getElementById('statusPill').textContent=editMode
   ?'Edit Mode · Add, edit, delete or move locations'
   :'View Mode · Click a location to see information';
 }
-
-/* TOP BUTTONS */
 document.getElementById('editBtn').onclick=()=>{
- editMode=!editMode;
- renderAll();
+ editMode=!editMode;renderAll();
  toast(editMode?'Edit Mode is ON':'View Mode is ON');
 };
 document.getElementById('settingsBtn').onclick=()=>{
@@ -632,12 +630,10 @@ document.getElementById('zoomOut').onclick=()=>map.zoomOut();
 document.getElementById('myView').onclick=()=>map.setView([23.8103,90.4125],7);
 
 document.getElementById('addTop').onclick=()=>{
- if(!editMode)return;
- pendingParentId=null;
- openForm(null,null);
+ if(editMode)openForm(null,'main_box',null);
 };
 
-/* MAP CLICK FOR CHOOSING LOCATION */
+/* CHOOSE LOCATION */
 map.on('click',e=>{
  if(!pickingLocation)return;
  document.getElementById('itemLat').value=e.latlng.lat.toFixed(7);
@@ -649,12 +645,13 @@ map.on('click',e=>{
 document.getElementById('chooseLocation').onclick=()=>{
  pickingLocation=true;
  closeModal('formBackdrop');
- toast('Now tap anywhere on the map to choose location');
+ toast('Tap on the map to select location');
 };
 
-/* INFORMATION VIEW */
+/* INFORMATION */
 function showInfo(id){
- const item=getItem(id);if(!item)return;
+ const item=getItem(id);
+ if(!item)return;
  selectedId=id;
 
  document.getElementById('infoIcon').textContent=typeIcon(item.type);
@@ -663,10 +660,7 @@ function showInfo(id){
 
  const parent=getParent(item);
  const children=getChildren(id);
-
- let rows=[
-  ['Name',item.name||'—']
- ];
+ let rows=[['Name',item.name||'—']];
 
  if(item.type==='customer'){
   rows.push(['Customer IP',item.ip||'—']);
@@ -696,33 +690,33 @@ function showInfo(id){
   `<div class="info-row"><span>${escapeHTML(row[0])}</span><span>${escapeHTML(row[1])}</span></div>`
  ).join('');
 
- const actions=document.getElementById('infoActions');
- actions.classList.toggle('show',editMode && item.type!=='customer' || editMode);
-
+ document.getElementById('infoActions').classList.toggle('show',editMode);
  document.getElementById('infoAdd').style.display=
-  editMode && allowedChildren(item.type).length?'block':'none';
+  editMode&&allowedChildren(item.type).length?'block':'none';
 
  closeModal('formBackdrop');
  closeModal('childBackdrop');
  document.getElementById('infoBackdrop').classList.add('show');
 }
 
+/* EDIT */
 document.getElementById('infoEdit').onclick=()=>{
  if(!editMode)return toast('Turn on Edit Mode first');
- const id=selectedId;
+ const item=getItem(selectedId);
  closeModal('infoBackdrop');
- openForm(getItem(id),null);
+ openForm(item);
 };
+
+/* ADD CHILD */
 document.getElementById('infoAdd').onclick=()=>{
  if(!editMode)return toast('Turn on Edit Mode first');
  const parent=getItem(selectedId);
  if(!parent)return;
+
  const allowed=allowedChildren(parent.type);
  if(!allowed.length)return toast('Customer থেকে নতুন কিছু যোগ করা যাবে না');
 
- pendingParentId=parent.id;
- document.getElementById('childSubtitle').textContent=
-  'Add under: '+parent.name;
+ document.getElementById('childSubtitle').textContent='Add under: '+parent.name;
  const container=document.getElementById('childOptions');
  container.innerHTML='';
 
@@ -731,7 +725,7 @@ document.getElementById('infoAdd').onclick=()=>{
   if(t.enabled===false)return;
   const button=document.createElement('button');
   button.className='child-option';
-  button.innerHTML=`<span>${t.icon}</span>${escapeHTML(t.name)}`;
+  button.innerHTML=`<span>${escapeHTML(t.icon)}</span>${escapeHTML(t.name)}`;
   button.onclick=()=>{
    closeModal('childBackdrop');
    closeModal('infoBackdrop');
@@ -740,21 +734,21 @@ document.getElementById('infoAdd').onclick=()=>{
   container.appendChild(button);
  });
 
- if(!container.children.length){
-  toast('These location types are disabled in Settings');
-  return;
- }
+ if(!container.children.length)return toast('Location types are disabled in Settings');
+
  closeModal('infoBackdrop');
  document.getElementById('childBackdrop').classList.add('show');
 };
 
+/* DELETE */
 document.getElementById('infoDelete').onclick=()=>{
  if(!editMode)return toast('Turn on Edit Mode first');
- const item=getItem(selectedId);if(!item)return;
+ const item=getItem(selectedId);
+ if(!item)return;
 
  const children=getChildren(item.id);
  const message=children.length
-  ?`"${item.name}" এর সঙ্গে ${children.length}টি connection আছে। Delete করলে সংযুক্ত লাইনও মুছে যাবে। নিশ্চিত?`
+  ?`"${item.name}" এর সঙ্গে ${children.length}টি connection আছে। Delete করলে নিচের সব connected locations এবং lines-ও মুছে যাবে। নিশ্চিত?`
   :`"${item.name}" Delete করতে চাও?`;
 
  if(!confirm(message))return;
@@ -762,6 +756,7 @@ document.getElementById('infoDelete').onclick=()=>{
  const removeIds=new Set([item.id]);
  function collectChildren(id){
   getChildren(id).forEach(child=>{
+   if(removeIds.has(child.id))return;
    removeIds.add(child.id);
    collectChildren(child.id);
   });
@@ -772,49 +767,44 @@ document.getElementById('infoDelete').onclick=()=>{
  data.connections=data.connections.filter(c=>
   !removeIds.has(c.from)&&!removeIds.has(c.to)
  );
- saveData();closeModal('infoBackdrop');renderAll();
+
+ saveData();
+ closeModal('infoBackdrop');
+ renderAll();
  toast('Location deleted');
 };
 
-/* FORM */
+/* FORM SOURCE OPTIONS */
 function fillSourceOptions(type,parentId,currentId){
  const select=document.getElementById('itemSource');
  select.innerHTML='<option value="">No Source / Root Location</option>';
 
- let allowedParents=[];
+ let possible=[];
  if(parentId){
-  allowedParents=[getItem(parentId)].filter(Boolean);
+  const p=getItem(parentId);
+  if(p)possible=[p];
  }else{
-  if(type==='main_box')allowedParents=data.items.filter(x=>
-   ['main_box','pole'].includes(x.type)
-  );
-  if(type==='sub_box')allowedParents=data.items.filter(x=>
-   ['main_box','sub_box','pole'].includes(x.type)
-  );
-  if(type==='pole')allowedParents=data.items.filter(x=>
-   ['main_box','sub_box','pole'].includes(x.type)
-  );
-  if(type==='customer')allowedParents=data.items.filter(x=>
-   ['main_box','sub_box','pole'].includes(x.type)
+  possible=data.items.filter(item=>
+   allowedChildren(item.type).includes(type)
   );
  }
 
- allowedParents.forEach(item=>{
+ possible.forEach(item=>{
   if(item.id===currentId)return;
   const option=document.createElement('option');
   option.value=item.id;
-  option.textContent=`${typeName(item.type)} — ${item.name}`;
+  option.textContent=typeName(item.type)+' — '+item.name;
   select.appendChild(option);
  });
  if(parentId)select.value=parentId;
 }
 
+/* OPEN FORM */
 function openForm(item=null,type=null,parentId=null){
  if(!editMode)return toast('Turn on Edit Mode first');
 
  editingId=item?.id||null;
  const formType=item?.type||type||'main_box';
- pendingParentId=parentId||null;
 
  document.getElementById('formTitle').textContent=
   item?'Edit '+typeName(formType):'Add '+typeName(formType);
@@ -836,9 +826,9 @@ function openForm(item=null,type=null,parentId=null){
   formType==='customer'?'flex':'none';
  document.getElementById('codeField').style.display=
   ['main_box','pole'].includes(formType)?'flex':'none';
+
  document.getElementById('codeLabel').textContent=
   formType==='pole'?'Pole Box Code':'Box Code';
-
  document.getElementById('sourceLabel').textContent=
   formType==='customer'?'Internet Source':'Source';
 
@@ -852,6 +842,7 @@ function openForm(item=null,type=null,parentId=null){
  document.getElementById('formBackdrop').classList.add('show');
 }
 
+/* SAVE FORM */
 document.getElementById('locationForm').onsubmit=e=>{
  e.preventDefault();
  if(!editMode)return toast('Turn on Edit Mode first');
@@ -864,16 +855,21 @@ document.getElementById('locationForm').onsubmit=e=>{
  if(!name)return toast('Name is required');
  if(!Number.isFinite(lat)||!Number.isFinite(lng))
   return toast('Latitude and Longitude are required');
- if(lat < -90 || lat > 90 || lng < -180 || lng > 180)
+ if(lat < -90||lat > 90||lng < -180||lng > 180)
   return toast('Invalid Latitude or Longitude');
 
  const old=editingId?getItem(editingId):null;
+ const formType=old?.type||document.getElementById('formTitle').textContent.includes('Customer')
+  ?'customer':'';
+
+ /* Use the selected form title to identify the new type */
  let type=old?.type;
  if(!type){
   const title=document.getElementById('formTitle').textContent;
-  type=title.includes('Customer')?'customer':
-       title.includes('Sub Box')?'sub_box':
-       title.includes('Pole')?'pole':'main_box';
+  if(title.includes('Customer'))type='customer';
+  else if(title.includes('Sub Box'))type='sub_box';
+  else if(title.includes('Pole'))type='pole';
+  else type='main_box';
  }
 
  const item={
@@ -887,6 +883,13 @@ document.getElementById('locationForm').onsubmit=e=>{
   note:document.getElementById('itemNote').value.trim()
  };
 
+ if(sourceId){
+  const parent=getItem(sourceId);
+  if(!parent)return toast('Selected source was not found');
+  if(!allowedChildren(parent.type).includes(item.type))
+   return toast('এই Source থেকে এই Location যোগ করা যাবে না');
+ }
+
  if(old){
   const index=data.items.findIndex(x=>x.id===old.id);
   data.items[index]=item;
@@ -894,17 +897,15 @@ document.getElementById('locationForm').onsubmit=e=>{
   data.items.push(item);
  }
 
- /* Update or create incoming connection */
+ /* Replace incoming connection */
  data.connections=data.connections.filter(c=>c.to!==item.id);
  if(sourceId){
-  const parent=getItem(sourceId);
-  if(!parent)return toast('Selected source was not found');
-  if(!allowedChildren(parent.type).includes(item.type))
-   return toast('এই Source থেকে এই Location যোগ করা যাবে না');
-
+  const firstConnection=connectionTypes.find(t=>t.enabled!==false);
   data.connections.push({
-   id:makeId(),from:sourceId,to:item.id,
-   type:connectionTypes.find(t=>t.enabled!==false)?.id||'fiber'
+   id:makeId(),
+   from:sourceId,
+   to:item.id,
+   type:firstConnection?.id||'fiber'
   });
  }
 
@@ -914,7 +915,7 @@ document.getElementById('locationForm').onsubmit=e=>{
  toast(old?'Information updated':'New location added');
 };
 
-/* MODAL HELPERS */
+/* MODALS */
 function closeModal(id){
  document.getElementById(id).classList.remove('show');
 }
@@ -923,14 +924,8 @@ function closeModal(id){
   if(e.target.id===id)closeModal(id);
  });
 });
-function escapeHTML(value){
- return String(value??'').replace(/[&<>"']/g,char=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;',
-  '"':'&quot;',"'":'&#039;'
- }[char]));
-}
 
-/* Keep existing map settings in sync */
+/* SETTING PAGE LIVE SYNC */
 window.addEventListener('storage',e=>{
  if([K_VIEW,K_TYPES,K_CONNECTION_TYPES,K_WIRE].includes(e.key)){
   renderAll();
@@ -938,7 +933,8 @@ window.addEventListener('storage',e=>{
  }
 });
 
-/* First load */
+/* START */
+applyMapView();
 renderAll();
 setTimeout(()=>map.invalidateSize(),300);
 </script>
