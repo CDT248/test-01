@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ONE ONLINE | Map Settings</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0b1423;--panel:#132238;--panel2:#192b43;--line:#2b405b;--text:#edf4ff;--muted:#9aacc3;--green:#10b981;--blue:#3b82f6;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#0b1423ed;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;backdrop-filter:blur(12px)}
+.brand{font-weight:800;font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.4px;margin-top:4px}
+a,button{cursor:pointer}a{color:#93c5fd;text-decoration:none}.wrap{max-width:1150px;margin:auto;padding:18px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 15px;border-radius:10px;white-space:nowrap}.tab.active{background:#123b3a;color:#a7f3d0;border-color:#16866b}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:15px}.panel h2{font-size:15px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea{width:100%;background:#0a1728;color:var(--text);border:1px solid #344b68;border-radius:9px;padding:10px;outline:none;min-width:0}.field input:focus,.field select:focus,.field textarea:focus{border-color:#38bdf8}.field textarea{min-height:70px;resize:vertical}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#203650;color:var(--text);padding:10px 13px;border-radius:9px;font-weight:700}.btn.primary{background:#087f5b;border-color:#087f5b;color:white}.btn.danger{background:#4b1d2a;border-color:#713044;color:#fecdd3}.btn.small{padding:7px 9px;font-size:12px}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 8px;font-size:12px}th{color:#9db1ca;font-weight:700}td{color:#e4edfa}.muted{color:var(--muted)}.switchrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.switchrow:last-child{border:0}.switchrow input{width:18px;height:18px;accent-color:#10b981}
+.type-card{display:grid;grid-template-columns:1fr 90px 90px;gap:9px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.type-card:last-child{border:0}
+#nodeModal,#connModal{display:none;position:fixed;inset:0;z-index:30;background:#020817c9;align-items:center;justify-content:center;padding:14px}#nodeModal.show,#connModal.show{display:flex}.modal{width:min(620px,100%);max-height:92vh;overflow:auto;background:#14243a;border:1px solid #405674;border-radius:16px;padding:17px;box-shadow:0 20px 80px #0009}.modal h3{margin:0 0 15px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+#toast{position:fixed;z-index:50;bottom:18px;left:50%;transform:translateX(-50%);background:#10253a;border:1px solid #42617e;color:white;padding:10px 15px;border-radius:30px;display:none;max-width:90vw}
+@media(max-width:650px){.wrap{padding:12px}.grid{grid-template-columns:1fr}.type-card{grid-template-columns:1fr 75px 75px}header{padding:12px}.brand{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ONE ONLINE <small>NETWORK MAP SETTINGS</small></div><div class="row"><a class="btn small" href="./">← Back to Map</a><button class="btn primary" onclick="saveSettings()">Save Settings</button></div></header>
+<main class="wrap">
+ <div class="tabs">
+  <button class="tab active" data-tab="general">Map View</button>
+  <button class="tab" data-tab="symbols">Symbols</button>
+  <button class="tab" data-tab="nodes">Network Items</button>
+  <button class="tab" data-tab="links">Connections</button>
+ </div>
+
+ <section id="tab-general">
+  <div class="panel"><h2>Map Appearance</h2><div class="grid">
+   <div class="field"><label>Map View</label><select id="view"><option value="road">Road</option><option value="satellite">Satellite</option><option value="hybrid">Hybrid</option><option value="network">Network Only</option></select></div>
+   <div class="field"><label>Marker Size</label><input id="markerSize" type="number" min="18" max="56" value="30"></div>
+   <div class="field"><label>Default Latitude</label><input id="centerLat" type="number" step="any"></div>
+   <div class="field"><label>Default Longitude</label><input id="centerLng" type="number" step="any"></div>
+   <div class="field"><label>Default Zoom (2–20)</label><input id="zoom" type="number" min="2" max="20"></div>
+  </div>
+  <div style="margin-top:12px">
+   <div class="switchrow"><span>Show node names on map</span><input id="showLabels" type="checkbox" checked></div>
+   <div class="switchrow"><span>Show network connections</span><input id="showConnections" type="checkbox" checked></div>
+   <div class="switchrow"><span>Animate dashed network lines</span><input id="animateLines" type="checkbox" checked></div>
+   <div class="switchrow"><span>Show information popups</span><input id="showPopups" type="checkbox" checked></div>
+  </div></div>
+  <div class="panel"><h2>Connection Line Defaults</h2><div class="grid">
+   <div class="field"><label>Default line color</label><input id="wireColor" type="color" value="#2563eb"></div>
+   <div class="field"><label>Default line width</label><input id="wireWeight" type="number" min="1" max="12" value="3"></div>
+   <div class="field"><label>Default line opacity (0–1)</label><input id="wireOpacity" type="number" min="0.1" max="1" step=".1" value=".9"></div>
+  </div></div>
+ </section>
+
+ <section id="tab-symbols" hidden><div class="panel"><h2>Node Symbols & Visibility</h2><div id="typesEditor"></div><p class="muted">Change each node type's label, icon, color and visibility. Example icons: 🗄️ 📦 🗼 🏠</p></div>
+ <div class="panel"><h2>Connection Type Styles</h2><div id="connectionTypesEditor"></div></div></section>
+
+ <section id="tab-nodes" hidden><div class="panel"><div class="row" style="justify-content:space-between"><h2>Network Items</h2><button class="btn primary" onclick="openNode()">+ Add Item</button></div><p class="muted">Main Box → Sub Box → another Sub Box / Customer. Pole can also be selected as a connection source.</p><div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>IP</th><th>Location</th><th>Actions</th></tr></thead><tbody id="nodesTable"></tbody></table></div></div></section>
+
+ <section id="tab-links" hidden><div class="panel"><div class="row" style="justify-content:space-between"><h2>Network Connections</h2><button class="btn primary" onclick="openConnection()">+ Add Connection</button></div><div class="table-wrap"><table><thead><tr><th>From</th><th>To</th><th>Connection Type</th><th>Actions</th></tr></thead><tbody id="connectionsTable"></tbody></table></div></div></section>
+</main>
+
+<div id="nodeModal"><div class="modal"><h3 id="nodeModalTitle">Add Network Item</h3><input type="hidden" id="n_id"><div class="grid">
+ <div class="field"><label>Item Type</label><select id="n_type"><option value="main_box">Main Box</option><option value="sub_box">Sub Box</option><option value="pole">Pole</option><option value="customer">Customer</option></select></div>
+ <div class="field"><label>Name</label><input id="n_name" placeholder="Box / customer name"></div>
+ <div class="field"><label>IP Address</label><input id="n_ip" placeholder="192.168.1.1"></div>
+ <div class="field"><label>Code / ID</label><input id="n_code"></div>
+ <div class="field"><label>Latitude</label><input id="n_lat" type="number" step="any" required></div>
+ <div class="field"><label>Longitude</label><input id="n_lng" type="number" step="any" required></div>
+ <div class="field"><label>Parent / Internet Source</label><select id="n_parent"></select></div>
+ <div class="field"><label>Address</label><input id="n_address"></div>
+ <div class="field" style="grid-column:1/-1"><label>Note</label><textarea id="n_note"></textarea></div>
+ </div><div class="modal-actions"><button class="btn" onclick="closeModal('nodeModal')">Cancel</button><button class="btn primary" onclick="saveNode()">Save Item</button></div></div></div>
+
+<div id="connModal"><div class="modal"><h3 id="connModalTitle">Add Connection</h3><input type="hidden" id="c_id"><div class="grid">
+ <div class="field"><label>From (Source)</label><select id="c_from"></select></div>
+ <div class="field"><label>To (Destination)</label><select id="c_to"></select></div>
+ <div class="field"><label>Connection Type</label><select id="c_type"><option value="direct">Direct Link</option><option value="main_fiber">Main Fiber</option><option value="switch_link">Switch Link</option><option value="box_link">Box Link</option><option value="wireless">Wireless</option></select></div>
+ <div class="field"><label>Optional bend points (lat,lng per line)</label><textarea id="c_bends" placeholder="22.701,90.353&#10;22.702,90.354"></textarea></div>
+ </div><div class="modal-actions"><button class="btn" onclick="closeModal('connModal')">Cancel</button><button class="btn primary" onclick="saveConnection()">Save Connection</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const DEFAULTS={
+ view:'road',centerLat:23.8103,centerLng:90.4125,zoom:12,markerSize:30,showLabels:true,showConnections:true,animateLines:true,showPopups:true,
+ types:{main_box:{label:'Main Box',color:'#2563eb',icon:'🗄️',visible:true},sub_box:{label:'Sub Box',color:'#0d9488',icon:'📦',visible:true},pole:{label:'Pole',color:'#d97706',icon:'🗼',visible:true},customer:{label:'Customer',color:'#16a34a',icon:'🏠',visible:true}},
+ connectionTypes:{direct:{label:'Direct Link',color:'#64748b',weight:3,dash:'0'},main_fiber:{label:'Main Fiber',color:'#2563eb',weight:4,dash:'10 7'},switch_link:{label:'Switch Link',color:'#0d9488',weight:3,dash:'7 6'},box_link:{label:'Box Link',color:'#d97706',weight:3,dash:'4 5'},wireless:{label:'Wireless',color:'#9333ea',weight:3,dash:'2 8'}},
+ wire:{color:'#2563eb',weight:3,opacity:.9}
+};
+let settings=clone(DEFAULTS),nodes=[],connections=[];
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function merge(a,b){const o=clone(a);Object.keys(b||{}).forEach(k=>o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(o[k]||{},b[k]):b[k]);return o}
+function call(name,arg){return new Promise((resolve,reject)=>{if(!google||!google.script||!google.script.run){reject(Error('Open from Apps Script Web App URL.'));return}const r=google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(Error(e.message||e)));if(arg===undefined)r[name]();else r[name](arg)})}
+function toast(s){const e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.style.display='none',3000)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['general','symbols','nodes','links'].forEach(k=>document.getElementById('tab-'+k).hidden=k!==b.dataset.tab)}));
+async function boot(){
+ try{const r=await call('getMapBootstrap');if(!r||!r.success)throw Error(r?.error||'Could not load map data');nodes=r.nodes||[];connections=r.connections||[];settings=merge(DEFAULTS,r.settings||{});fillSettings();renderTypes();renderNodes();renderConnections();}
+ catch(e){toast('Connection error: '+e.message);console.error(e);fillSettings();renderTypes();renderNodes();renderConnections()}
+}
+function fillSettings(){
+ ['view','centerLat','centerLng','zoom','markerSize','showLabels','showConnections','animateLines','showPopups'].forEach(k=>{const e=document.getElementById(k);if(!e)return;if(e.type==='checkbox')e.checked=settings[k]!==false;else e.value=settings[k]??''});
+ document.getElementById('wireColor').value=settings.wire?.color||'#2563eb';document.getElementById('wireWeight').value=settings.wire?.weight||3;document.getElementById('wireOpacity').value=settings.wire?.opacity??.9;
+}
+function collectSettings(){
+ const s=clone(settings);['view','centerLat','centerLng','zoom','markerSize'].forEach(k=>s[k]=Number(document.getElementById(k).value));
+ ['showLabels','showConnections','animateLines','showPopups'].forEach(k=>s[k]=document.getElementById(k).checked);
+ s.wire={color:document.getElementById('wireColor').value,weight:Number(document.getElementById('wireWeight').value),opacity:Number(document.getElementById('wireOpacity').value)};
+ document.querySelectorAll('[data-type-key]').forEach(row=>{const k=row.dataset.typeKey;s.types[k]={label:row.querySelector('[data-f="label"]').value,color:row.querySelector('[data-f="color"]').value,icon:row.querySelector('[data-f="icon"]').value,visible:row.querySelector('[data-f="visible"]').checked}});
+ document.querySelectorAll('[data-conn-key]').forEach(row=>{const k=row.dataset.connKey;s.connectionTypes[k]={label:row.querySelector('[data-f="label"]').value,color:row.querySelector('[data-f="color"]').value,weight:Number(row.querySelector('[data-f="weight"]').value),dash:row.querySelector('[data-f="dash"]').value}});
+ return s;
+}
+async function saveSettings(){try{const s=collectSettings();const r=await call('saveMapSettings',s);if(!r?.success)throw Error(r?.error||'Save failed');settings=merge(DEFAULTS,r.settings||s);toast('Map settings saved successfully.')}catch(e){toast('Save error: '+e.message)}}
+function renderTypes(){
+ const el=document.getElementById('typesEditor');el.innerHTML='';
+ Object.entries(settings.types).forEach(([k,t])=>{const d=document.createElement('div');d.className='type-card';d.dataset.typeKey=k;d.innerHTML=`<div class="field"><label>${esc(k.replace('_',' '))} — Label / Icon</label><div class="row"><input data-f="label" value="${esc(t.label)}"><input data-f="icon" style="max-width:70px" value="${esc(t.icon)}"></div></div><div class="field"><label>Color</label><input data-f="color" type="color" value="${esc(t.color)}"></div><div class="field"><label>Visible</label><input data-f="visible" type="checkbox" ${t.visible!==false?'checked':''}></div>`;el.appendChild(d)});
+ const ce=document.getElementById('connectionTypesEditor');ce.innerHTML='';
+ Object.entries(settings.connectionTypes).forEach(([k,t])=>{const d=document.createElement('div');d.className='type-card';d.dataset.connKey=k;d.innerHTML=`<div class="field"><label>${esc(k)}</label><input data-f="label" value="${esc(t.label)}"><input data-f="dash" value="${esc(t.dash||'0')}" placeholder="Dash pattern"></div><div class="field"><label>Color</label><input data-f="color" type="color" value="${esc(t.color)}"></div><div class="field"><label>Width</label><input data-f="weight" type="number" min="1" max="12" value="${Number(t.weight)||3}"></div>`;ce.appendChild(d)});
+}
+function renderNodes(){
+ const tb=document.getElementById('nodesTable');tb.innerHTML='';
+ nodes.forEach(n=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${esc(n.name)}</td><td>${esc(settings.types[n.type]?.label||n.type)}</td><td>${esc(n.ip)}</td><td>${Number(n.lat).toFixed(5)}, ${Number(n.lng).toFixed(5)}</td><td><button class="btn small" onclick="editNode('${esc(n.id)}')">Edit</button> <button class="btn small danger" onclick="deleteNode('${esc(n.id)}')">Delete</button></td>`;tb.appendChild(tr)});
+ if(!nodes.length)tb.innerHTML='<tr><td colspan="5" class="muted">No network items added yet.</td></tr>';
+}
+function fillNodeSelectors(){
+ const opts='<option value="">— None —</option>'+nodes.map(n=>`<option value="${esc(n.id)}">${esc(n.name)} (${esc(n.type)})</option>`).join('');
+ document.getElementById('n_parent').innerHTML=opts;
+ const opts2='<option value="">Select item</option>'+nodes.map(n=>`<option value="${esc(n.id)}">${esc(n.name)} (${esc(n.type)})</option>`).join('');
+ document.getElementById('c_from').innerHTML=opts2;document.getElementById('c_to').innerHTML=opts2;
+}
+function openNode(){fillNodeSelectors();document.getElementById('nodeModalTitle').textContent='Add Network Item';['n_id','n_name','n_ip','n_code','n_lat','n_lng','n_address','n_note'].forEach(k=>document.getElementById(k).value='');document.getElementById('n_type').value='customer';document.getElementById('n_parent').value='';document.getElementById('nodeModal').classList.add('show')}
+function editNode(id){const n=nodes.find(x=>x.id===id);if(!n)return;fillNodeSelectors();document.getElementById('nodeModalTitle').textContent='Edit Network Item';const map={n_id:'id',n_type:'type',n_name:'name',n_ip:'ip',n_code:'code',n_lat:'lat',n_lng:'lng',n_parent:'parentId',n_address:'address',n_note:'note'};Object.entries(map).forEach(([a,b])=>document.getElementById(a).value=n[b]??'');document.getElementById('nodeModal').classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function idgen(){return 'N'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+async function saveNode(){
+ const id=document.getElementById('n_id').value||idgen(),lat=Number(document.getElementById('n_lat').value),lng=Number(document.getElementById('n_lng').value);
+ if(!document.getElementById('n_name').value.trim())return toast('Please enter a name.');
+ if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)return toast('Enter valid latitude and longitude.');
+ const n={id,type:document.getElementById('n_type').value,name:document.getElementById('n_name').value.trim(),ip:document.getElementById('n_ip').value.trim(),code:document.getElementById('n_code').value.trim(),lat,lng,parentId:document.getElementById('n_parent').value,address:document.getElementById('n_address').value.trim(),note:document.getElementById('n_note').value.trim()};
+ const i=nodes.findIndex(x=>x.id===id);if(i<0)nodes.push(n);else nodes[i]=n;
+ await persistData();closeModal('nodeModal');renderNodes();renderConnections();
+}
+async function deleteNode(id){if(!confirm('Delete this item and its connected links?'))return;nodes=nodes.filter(n=>n.id!==id);connections=connections.filter(c=>c.fromId!==id&&c.toId!==id);await persistData();renderNodes();renderConnections()}
+function renderConnections(){const tb=document.getElementById('connectionsTable');tb.innerHTML='';connections.forEach(c=>{const a=nodes.find(n=>n.id===c.fromId),b=nodes.find(n=>n.id===c.toId);const tr=document.createElement('tr');tr.innerHTML=`<td>${esc(a?.name||c.fromId)}</td><td>${esc(b?.name||c.toId)}</td><td>${esc(settings.connectionTypes[c.type]?.label||c.type)}</td><td><button class="btn small" onclick="editConnection('${esc(c.id)}')">Edit</button> <button class="btn small danger" onclick="deleteConnection('${esc(c.id)}')">Delete</button></td>`;tb.appendChild(tr)});if(!connections.length)tb.innerHTML='<tr><td colspan="4" class="muted">No connections added yet.</td></tr>'}
+function openConnection(){if(nodes.length<2)return toast('Add at least two network items first.');fillNodeSelectors();document.getElementById('connModalTitle').textContent='Add Connection';document.getElementById('c_id').value='';document.getElementById('c_from').value='';document.getElementById('c_to').value='';document.getElementById('c_type').value='main_fiber';document.getElementById('c_bends').value='';document.getElementById('connModal').classList.add('show')}
+function editConnection(id){const c=connections.find(x=>x.id===id);if(!c)return;fillNodeSelectors();document.getElementById('connModalTitle').textContent='Edit Connection';document.getElementById('c_id').value=c.id;document.getElementById('c_from').value=c.fromId;document.getElementById('c_to').value=c.toId;document.getElementById('c_type').value=c.type;document.getElementById('c_bends').value=(c.bends||[]).map(p=>p.lat+','+p.lng).join('\n');document.getElementById('connModal').classList.add('show')}
+async function saveConnection(){
+ const fromId=document.getElementById('c_from').value,toId=document.getElementById('c_to').value;if(!fromId||!toId||fromId===toId)return toast('Select two different items.');
+ const bends=document.getElementById('c_bends').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const p=s.split(',');return{lat:Number(p[0]),lng:Number(p[1])}});if(bends.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lng)))return toast('Bend point format must be latitude,longitude.');
+ const id=document.getElementById('c_id').value||idgen(),c={id,fromId,toId,type:document.getElementById('c_type').value,bends};const i=connections.findIndex(x=>x.id===id);if(i<0)connections.push(c);else connections[i]=c;await persistData();closeModal('connModal');renderConnections()
+}
+async function deleteConnection(id){if(!confirm('Delete this connection?'))return;connections=connections.filter(c=>c.id!==id);await persistData();renderConnections()}
+async function persistData(){try{const r=await call('saveMapData',{nodes,connections});if(!r?.success)throw Error(r?.error||'Save failed');toast('Saved to Google Sheet.')}catch(e){toast('Save error: '+e.message);console.error(e)}}
+window.addEventListener('load',boot);
+</script>
+</body>
+</html>
