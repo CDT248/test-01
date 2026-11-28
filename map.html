@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,10 +15,12 @@
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;white-space:nowrap}.brand-icon{width:34px;height:34px;border-radius:10px;background:#123d35;display:grid;place-items:center;font-size:18px}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .btn{border:1px solid #344963;background:#1a2b43;color:#e8f1ff;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:700}
-.btn:hover{filter:brightness(1.15)}.btn.primary{background:#087f5b;border-color:#0c9c70;color:#fff}.btn.danger{background:#44232d;border-color:#733541;color:#ffabb2}.btn.active{background:#075b47;border-color:#10b981}
+.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.35;cursor:not-allowed;filter:none}.btn.primary{background:#087f5b;border-color:#0c9c70;color:#fff}.btn.danger{background:#44232d;border-color:#733541;color:#ffabb2}.btn.active{background:#075b47;border-color:#10b981}
 .status{font-size:10px;color:#9eb1ca;white-space:nowrap}.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5a23b;margin-right:6px}.status.ok:before{background:#10b981}.status.err:before{background:#fb626b}
 .workspace{position:relative;flex:1;min-height:0;display:flex}
-#map{height:100%;width:100%;background:#101d2e}
+#map{height:100%;width:100%;background:#101d2e;transition:background .25s ease}
+#map.network-view{background-color:#081321;background-image:linear-gradient(#18314a55 1px,transparent 1px),linear-gradient(90deg,#18314a55 1px,transparent 1px),radial-gradient(ellipse at 50% 40%,#12324b 0%,#081321 72%);background-size:34px 34px,34px 34px,100% 100%}
+#map.network-view:after{content:'NETWORK TOPOLOGY VIEW';position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:300;color:#8eb3d2;background:#0a1a2dcc;border:1px solid #28445f;border-radius:20px;padding:7px 13px;font-size:9px;font-weight:800;letter-spacing:1.5px;pointer-events:none;white-space:nowrap}
 .panel{position:absolute;z-index:450;top:12px;left:12px;width:310px;max-height:calc(100% - 24px);overflow:auto;background:#0e1a2bF2;border:1px solid #34465e;border-radius:13px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
 .panel-head{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panel-head strong{font-size:12px}.panel-body{padding:12px}
 .search{width:100%;height:36px;border:1px solid #34465e;border-radius:8px;background:#091525;color:#fff;padding:0 10px;font-size:11px;outline:none}
@@ -43,8 +46,8 @@
   <button class="btn" id="viewModeBtn" onclick="toggleEditMode()">👁 View Mode</button>
   <button class="btn primary" onclick="openAddModal()">＋ Add Location</button>
   <button class="btn" onclick="openConnectionModal()">🔗 Connect</button>
-  <button class="btn" onclick="undo()">↶ Undo</button>
-  <button class="btn" onclick="redo()">↷ Redo</button>
+  <button class="btn" id="undoBtn" onclick="undo()" disabled title="Undo last change (Ctrl+Z)">↶ Undo</button>
+  <button class="btn" id="redoBtn" onclick="redo()" disabled title="Redo change (Ctrl+Y)">↷ Redo</button>
   <button class="btn" onclick="openSettings()">⚙ Settings</button>
  </div>
 </header>
@@ -129,7 +132,6 @@
 <script>
 'use strict';
 
-/* Apps Script HTML Service backend */
 const BACKEND = {
   load: 'getMapBootstrap',
   saveData: 'saveMapData',
@@ -158,6 +160,7 @@ let map, nodeLayer, lineLayer, layers={}, currentLayer='road';
 let nodes=[], connections=[], settings=structuredCloneSafe(DEFAULT_SETTINGS);
 let editMode=false, selectedNodeId=null, chooseLocation=false;
 let undoStack=[], redoStack=[], saveTimer=null, saving=false, saveAgain=false;
+let flowLayers=[], flowAnimationFrame=null, flowOffset=0;
 let openingView={lat:22.3569,lng:91.7832,zoom:13};
 
 function structuredCloneSafe(v){return JSON.parse(JSON.stringify(v))}
@@ -202,8 +205,8 @@ function initMap(){
 function setLayer(name){
  if(!layers[name])name='road';
  Object.values(layers).forEach(l=>{if(map.hasLayer(l))map.removeLayer(l)});
- if(name==='network'){/* Network-only intentionally has no basemap. */}
- else layers[name].addTo(map);
+ if(name!=='network')layers[name].addTo(map);
+ byId('map').classList.toggle('network-view',name==='network');
  currentLayer=name;
  settings.view=name;
 }
@@ -226,19 +229,43 @@ function renderAll(){
 }
 function renderMarkers(){
  nodes.forEach(n=>{
+  const nodeType=settings.types.find(t=>t.id===n.type);
+  if(nodeType&&nodeType.enabled===false)return;
   if(!Number.isFinite(Number(n.lat))||!Number.isFinite(Number(n.lng)))return;
   const marker=L.marker([Number(n.lat),Number(n.lng)],{icon:markerIcon(n),draggable:editMode});
   marker.bindPopup(`<div class="popup-title">${esc(n.name)}</div><div class="popup-meta">${esc(typeName(n.type))}<br>${n.ip?'IP: '+esc(n.ip)+'<br>':''}${n.code?'Code: '+esc(n.code)+'<br>':''}${n.address?esc(n.address):''}</div>`);
   marker.on('click',()=>showDetails(n.id));
   if(editMode){
+   marker.on('dragstart',()=>{pushHistory();});
    marker.on('dragend',e=>{
-    const p=e.target.getLatLng();n.lat=p.lat;n.lng=p.lng;pushHistory();queueDataSave();renderAll();toast('Location moved');
+    const p=e.target.getLatLng();
+    const moved=Math.abs(Number(n.lat)-p.lat)>1e-10||Math.abs(Number(n.lng)-p.lng)>1e-10;
+    if(!moved){undoStack.pop();refreshHistoryButtons();return;}
+    n.lat=p.lat;n.lng=p.lng;
+    refreshHistoryButtons();queueDataSave();renderAll();toast('Location moved — Undo দিয়ে আগের জায়গায় ফিরতে পারবেন');
    });
   }
   marker.addTo(nodeLayer);
  });
 }
+function stopFlowAnimation(){
+ if(flowAnimationFrame!==null){cancelAnimationFrame(flowAnimationFrame);flowAnimationFrame=null;}
+ flowLayers=[];
+}
+function startFlowAnimation(){
+ if(flowAnimationFrame!==null||!flowLayers.length)return;
+ const tick=()=>{
+  if(!flowLayers.length){flowAnimationFrame=null;return;}
+  flowOffset-=Math.max(.2,Number(settings.wire.speed)||1.1);
+  flowLayers=flowLayers.filter(item=>lineLayer.hasLayer(item.layer));
+  flowLayers.forEach(item=>item.layer.setStyle({dashOffset:String(flowOffset)}));
+  if(flowLayers.length)flowAnimationFrame=requestAnimationFrame(tick);
+  else flowAnimationFrame=null;
+ };
+ flowAnimationFrame=requestAnimationFrame(tick);
+}
 function renderLines(){
+ stopFlowAnimation();
  connections.forEach(line=>{
   const a=getNode(line.from),b=getNode(line.to);if(!a||!b)return;
   const pts=[[Number(a.lat),Number(a.lng)]];
@@ -247,16 +274,25 @@ function renderLines(){
   const color=connectionColor(line),w=Number(settings.wire.width)||4,opacity=Number(settings.wire.opacity??.95);
   const dotted=settings.wire.dotted!==false;
   const path=L.polyline(pts,{color,weight:w,opacity,dashArray:dotted?'3 9':null,lineCap:'round',lineJoin:'round'}).addTo(lineLayer);
-  if(settings.wire.animated!==false && currentLayer!=='network'){
-   const flow=L.polyline(pts,{color:'#ffffff',weight:Math.max(1,w*.45),opacity:.85,dashArray:'1 16',lineCap:'round'}).addTo(lineLayer);
-   let offset=0;const speed=Math.max(.2,Number(settings.wire.speed)||1.1);
-   const anim=()=>{if(!map||!map.hasLayer(lineLayer))return;offset-=speed;flow.setStyle({dashOffset:String(offset)});requestAnimationFrame(anim)};
-   requestAnimationFrame(anim);
+  if(settings.wire.animated!==false){
+   const flow=L.polyline(pts,{color:'#ffffff',weight:Math.max(1,w*.45),opacity:.82,dashArray:'1 16',lineCap:'round'}).addTo(lineLayer);
+   flowLayers.push({layer:flow});
   }
   if(editMode){
-   path.on('click',()=>{const action=prompt('Connection edit:\n1 = Add bend at line midpoint\n2 = Delete this connection\nCancel = Close');if(action==='1'){const mid=pts[Math.floor(pts.length/2)];line.points=line.points||[];line.points.push(mid);pushHistory();queueDataSave();renderAll()}else if(action==='2'){if(confirm('Delete this connection?')){connections=connections.filter(x=>x.id!==line.id);pushHistory();queueDataSave();renderAll()}}});
+   path.on('click',()=>{
+    const action=prompt('Connection edit:\n1 = Add bend at line midpoint\n2 = Delete this connection\nCancel = Close');
+    if(action==='1'){
+     const mid=pts[Math.floor(pts.length/2)];
+     pushHistory();line.points=line.points||[];line.points.push(mid);
+     refreshHistoryButtons();queueDataSave();renderAll();
+    }else if(action==='2'&&confirm('Delete this connection?')){
+     pushHistory();connections=connections.filter(x=>x.id!==line.id);
+     refreshHistoryButtons();queueDataSave();renderAll();
+    }
+   });
   }
  });
+ startFlowAnimation();
 }
 function typeName(id){return settings.types.find(t=>t.id===id)?.name||id||'Location'}
 function renderLegend(){
@@ -320,7 +356,15 @@ function openAddModal(){
  byId('nodeLat').value=map.getCenter().lat.toFixed(7);byId('nodeLng').value=map.getCenter().lng.toFixed(7);
  openModal('nodeModal');
 }
-function chooseOnMap(){chooseLocation=true;closeModal('nodeModal');toast('Click the map to choose coordinates');map.once('click',e=>{if(!chooseLocation)return;byId('nodeLat').value=e.latlng.lat.toFixed(7);byId('nodeLng').value=e.latlng.lng.toFixed(7);chooseLocation=false;openModal('nodeModal');toast('Coordinates selected')})}
+function chooseOnMap(){
+ chooseLocation=true;closeModal('nodeModal');toast('Click the map to choose coordinates');
+ map.once('click',e=>{
+  if(!chooseLocation)return;
+  byId('nodeLat').value=e.latlng.lat.toFixed(7);
+  byId('nodeLng').value=e.latlng.lng.toFixed(7);
+  chooseLocation=false;openModal('nodeModal');toast('Coordinates selected');
+ });
+}
 function saveNode(){
  const id=byId('editNodeId').value;
  const node={
@@ -380,19 +424,29 @@ function saveConnection(){
  closeModal('lineModal');renderAll();queueDataSave();toast('Connection created');
 }
 
+function refreshHistoryButtons(){
+ const u=byId('undoBtn'),r=byId('redoBtn');
+ if(u)u.disabled=undoStack.length===0;
+ if(r)r.disabled=redoStack.length===0;
+}
 function pushHistory(){
  undoStack.push({nodes:structuredCloneSafe(nodes),connections:structuredCloneSafe(connections)});
- if(undoStack.length>60)undoStack.shift();redoStack=[];
+ if(undoStack.length>60)undoStack.shift();
+ redoStack=[];
+ refreshHistoryButtons();
 }
 function undo(){
- if(!undoStack.length){toast('Nothing to undo');return}
+ if(!undoStack.length){toast('আর Undo করার মতো পরিবর্তন নেই');return}
  redoStack.push({nodes:structuredCloneSafe(nodes),connections:structuredCloneSafe(connections)});
- const s=undoStack.pop();nodes=s.nodes;connections=s.connections;renderAll();queueDataSave();toast('Undo complete');
+ const s=undoStack.pop();nodes=s.nodes;connections=s.connections;
+ refreshHistoryButtons();renderAll();queueDataSave();toast('Undo complete — আগের অবস্থায় ফিরে গেছে');
 }
 function redo(){
- if(!redoStack.length){toast('Nothing to redo');return}
+ if(!redoStack.length){toast('আর Redo করার মতো পরিবর্তন নেই');return}
  undoStack.push({nodes:structuredCloneSafe(nodes),connections:structuredCloneSafe(connections)});
- const s=redoStack.pop();nodes=s.nodes;connections=s.connections;renderAll();queueDataSave();toast('Redo complete');
+ if(undoStack.length>60)undoStack.shift();
+ const s=redoStack.pop();nodes=s.nodes;connections=s.connections;
+ refreshHistoryButtons();renderAll();queueDataSave();toast('Redo complete — পরিবর্তন আবার প্রয়োগ হয়েছে');
 }
 
 function queueDataSave(){
@@ -443,8 +497,19 @@ async function loadAll(){
 
 function init(){
  initMap();
+ refreshHistoryButtons();
  loadAll();
- window.addEventListener('beforeunload',()=>{if(saveTimer)saveDataNow()});
+ document.addEventListener('keydown',e=>{
+  const tag=(e.target&&e.target.tagName||'').toLowerCase();
+  const typing=['input','textarea','select'].includes(tag)||e.target?.isContentEditable;
+  if(typing)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+   e.preventDefault();if(e.shiftKey)redo();else undo();
+  }else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){
+   e.preventDefault();redo();
+  }
+ });
+ window.addEventListener('beforeunload',()=>{if(saveTimer)saveDataNow();});
 }
 window.addEventListener('load',init);
 </script>
