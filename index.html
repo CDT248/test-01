@@ -3,129 +3,217 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Network Map | ONE ONLINE</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-*{box-sizing:border-box}
 :root{
- --bg:#0b1220;--panel:#111c2e;--panel2:#192840;
- --text:#eaf1ff;--muted:#91a3bd;--line:#2a3b55;
- --primary:#1685ef;--green:#16b982;--red:#ef5265;
+ --bg:#080f1c;
+ --panel:#111c2e;
+ --panel2:#17243a;
+ --text:#e8f0fc;
+ --muted:#91a2bb;
+ --line:#26364d;
+ --primary:#10b981;
+ --danger:#fb626b;
 }
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{
- height:64px;padding:0 18px;background:var(--panel);
- border-bottom:1px solid var(--line);display:flex;
- align-items:center;justify-content:space-between;gap:10px
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;overflow:hidden
 }
-.brand{font-weight:800;font-size:17px}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
-button{
- border:0;border-radius:9px;padding:11px 15px;
- background:var(--primary);color:white;font-weight:700;cursor:pointer
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{
+ height:62px;background:var(--panel);
+ border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 16px;gap:10px;position:relative;z-index:500
 }
-button.secondary{background:#263952}
-button.danger{background:#a92e42}
-button.green{background:#087f5b}
-#map{height:calc(100vh - 64px);width:100%;background:#101a2b}
-.leaflet-container{background:#101a2b}
-.node-icon{
- width:38px;height:38px;border-radius:12px;
+.brand{font-size:16px;font-weight:800}
+.brand small{
+ display:block;font-size:9px;letter-spacing:2px;
+ color:var(--muted);margin-top:4px
+}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{
+ border:1px solid transparent;border-radius:9px;
+ padding:10px 13px;font-size:12px;font-weight:700;
+ color:white;background:#087f5b
+}
+.btn-blue{background:#176fc1}
+.btn-light{background:#203149;border-color:#344963;color:#e8f0fc}
+.btn-danger{background:#9e3040}
+#map{
+ position:absolute;top:62px;left:0;right:0;bottom:0;
+ background:#0b1728
+}
+.leaflet-container{background:#0b1728}
+.leaflet-control-attribution{font-size:9px!important}
+.node-marker{
+ width:40px;height:40px;border-radius:12px;
  display:flex;align-items:center;justify-content:center;
  font-size:21px;border:2px solid white;
- box-shadow:0 3px 12px #0009
+ box-shadow:0 4px 14px #0009;
 }
-.main{background:#e34e5c}
-.sub{background:#247ee8}
-.pole{background:#e69a28}
-.customer{background:#16a879}
-.wire{stroke-dasharray:2 11;stroke-linecap:round;animation:flow 1s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-26}}
+.node-label{
+ background:#111c2e;color:#fff;border:1px solid #425570;
+ border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;
+ white-space:nowrap
+}
+.leaflet-tooltip.node-label:before{display:none}
+.panel{
+ position:absolute;z-index:600;top:75px;left:12px;
+ width:min(290px,calc(100vw - 24px));
+ max-height:calc(100vh - 90px);overflow:auto;
+ background:#111c2ef2;border:1px solid #344963;
+ border-radius:13px;box-shadow:0 10px 35px #0007;
+ display:none
+}
+.panel.show{display:block}
+.panel-head{
+ padding:14px;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ font-size:14px;font-weight:800
+}
+.panel-body{padding:13px}
+.panel-row{
+ padding:10px;background:#192940;border:1px solid #2e435e;
+ border-radius:9px;margin-bottom:8px;font-size:12px
+}
+.panel-row b{display:block;margin-bottom:5px}
+.panel-row small{color:var(--muted)}
+.panel-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.panel-buttons button{flex:1}
+.fab{
+ position:absolute;right:14px;bottom:20px;z-index:500;
+ width:52px;height:52px;border-radius:50%;
+ font-size:25px;padding:0;background:#087f5b;
+ box-shadow:0 6px 20px #0008
+}
 .modal-bg{
- display:none;position:fixed;inset:0;background:#000b;
- z-index:2000;align-items:center;justify-content:center;padding:12px
+ display:none;position:fixed;inset:0;z-index:2000;
+ background:#000b;align-items:center;justify-content:center;padding:12px
 }
+.modal-bg.show{display:flex}
 .modal{
- width:min(520px,100%);max-height:92vh;overflow:auto;
- background:#142238;border:1px solid #344966;border-radius:16px;padding:20px;
- box-shadow:0 20px 70px #0009
+ width:min(510px,100%);max-height:92vh;overflow:auto;
+ background:#142136;border:1px solid #344963;
+ border-radius:15px;padding:19px;box-shadow:0 20px 70px #0009
 }
-.modal h2{margin:0 0 16px;font-size:20px}
+.modal h2{font-size:18px;margin:0 0 16px}
 .field{margin:12px 0}
-.field label{display:block;color:#c3d2e8;font-size:12px;font-weight:700;margin-bottom:7px}
+.field label{
+ display:block;font-size:11px;font-weight:700;
+ color:#b7c7dc;margin-bottom:7px
+}
 .field input,.field textarea,.field select{
- width:100%;padding:12px;border:1px solid #3a506e;
- border-radius:8px;background:#0b1729;color:white;outline:none;font-size:14px
+ width:100%;padding:11px;border:1px solid #344963;
+ border-radius:8px;background:#0b1729;color:white;
+ outline:none;font-size:13px
 }
-.field input:focus,.field textarea:focus{border-color:#1685ef}
-.field textarea{min-height:75px;resize:vertical}
-.from-box{
- background:#0b392f!important;border-color:#168c6b!important;
- color:#64e7b8!important;font-weight:700
+.field textarea{min-height:70px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{
+ border-color:#10b981
 }
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.actions button{flex:1}
-.info{
- padding:12px;background:#0b1729;border:1px solid #30445f;
- border-radius:10px;margin:10px 0;font-size:13px;line-height:1.8
+.from-input{
+ background:#0b392f!important;color:#65e5b8!important;
+ border-color:#168c6b!important;font-weight:800
 }
-.type-tag{font-size:11px;color:#9bb2d0;text-transform:uppercase}
-#toast{
- position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
- background:#087f5b;color:white;padding:12px 18px;border-radius:9px;
- display:none;z-index:5000;font-size:13px
+.modal-actions{display:flex;gap:8px;margin-top:17px}
+.modal-actions button{flex:1}
+.type-options{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
 }
-#detailActions{display:flex;flex-wrap:wrap;gap:8px}
-#detailActions button{flex:1;min-width:110px}
-#connectionList{max-height:180px;overflow:auto}
-.conn-item{padding:9px;background:#1b2d46;border-radius:8px;margin:7px 0;font-size:13px}
+.type-choice{
+ background:#192940;border:1px solid #344963;
+ border-radius:9px;padding:12px;color:white;
+ text-align:left;font-size:12px;font-weight:700
+}
+.type-choice:hover{border-color:#10b981}
+.info-box{
+ background:#0c192b;border:1px solid #2c405a;
+ padding:12px;border-radius:9px;font-size:12px;line-height:1.8
+}
+.connection-row{
+ background:#192940;border:1px solid #344963;
+ border-radius:8px;padding:10px;margin:7px 0;font-size:12px
+}
+.toast{
+ position:fixed;z-index:5000;bottom:18px;left:50%;
+ transform:translateX(-50%);background:#087f5b;
+ color:white;padding:12px 18px;border-radius:9px;
+ font-size:12px;display:none;max-width:90%;text-align:center
+}
+.map-legend{
+ position:absolute;bottom:20px;left:12px;z-index:500;
+ background:#111c2eeF;border:1px solid #344963;
+ padding:10px 12px;border-radius:10px;font-size:10px;
+ max-width:calc(100vw - 90px)
+}
+.legend-item{display:inline-flex;align-items:center;gap:5px;margin:3px 8px 3px 0}
+.legend-dot{width:9px;height:9px;border-radius:50%}
 @media(max-width:600px){
- header{height:58px;padding:0 10px}
- .brand{font-size:14px}
- header button{padding:9px 10px;font-size:12px}
- #map{height:calc(100vh - 58px)}
- .modal{padding:15px}
+ .topbar{height:56px;padding:0 9px}
+ #map{top:56px}
+ .brand{font-size:13px}
+ .top-actions .btn{padding:9px;font-size:10px}
+ .panel{top:65px}
+ .map-legend{bottom:82px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
+<header class="topbar">
  <div class="brand">
   ONE ONLINE
   <small>NETWORK MAP</small>
  </div>
- <button onclick="openMainForm()">＋ Add Main Box</button>
+ <div class="top-actions">
+  <button class="btn btn-light" onclick="togglePanel()">☰ Locations</button>
+  <button class="btn" onclick="openMainBox()">＋ Add Main Box</button>
+ </div>
 </header>
 
 <div id="map"></div>
 
-<!-- LOCATION FORM -->
+<div class="panel" id="locationPanel">
+ <div class="panel-head">
+  <span>📍 Network Locations</span>
+  <button class="btn btn-light" onclick="togglePanel()">✕</button>
+ </div>
+ <div class="panel-body" id="locationList"></div>
+</div>
+
+<div class="map-legend" id="mapLegend"></div>
+
+<!-- ADD / EDIT LOCATION -->
 <div class="modal-bg" id="locationModal">
  <div class="modal">
-  <h2 id="formTitle">Add Location</h2>
+  <h2 id="locationTitle">Add Location</h2>
   <form id="locationForm">
    <input type="hidden" id="editId">
-   <input type="hidden" id="nodeType">
+   <input type="hidden" id="formType">
    <input type="hidden" id="sourceId">
 
    <div class="field">
     <label>FROM</label>
-    <input id="fromName" class="from-box" readonly placeholder="Automatically selected">
+    <input id="fromName" class="from-input" readonly>
    </div>
 
    <div class="field">
-    <label id="nameLabel">Name</label>
+    <label id="nameLabel">Location Name</label>
     <input id="nodeName" required placeholder="Enter name">
    </div>
 
    <div class="field" id="ipField">
     <label>Customer IP</label>
-    <input id="nodeIP" placeholder="Example: 192.168.1.10">
+    <input id="nodeIP" placeholder="Customer IP">
    </div>
 
    <div class="field" id="codeField">
@@ -144,28 +232,23 @@ button.green{background:#087f5b}
    </div>
 
    <div class="field">
-    <label>Map Coordinates (Latitude, Longitude)</label>
+    <label>Latitude, Longitude</label>
     <input id="coordinates" placeholder="22.3569, 91.7832">
    </div>
 
-   <div class="field">
+   <div class="field" id="connectionField">
     <label>Connection Type</label>
-    <select id="connectionType">
-     <option value="Fiber">Fiber</option>
-     <option value="LAN">LAN</option>
-     <option value="Wireless">Wireless</option>
-     <option value="Other">Other</option>
-    </select>
+    <select id="connectionType"></select>
    </div>
 
    <div class="field">
-    <label>Note (Optional)</label>
-    <textarea id="nodeNote" placeholder="Write a note"></textarea>
+    <label>Note</label>
+    <textarea id="nodeNote" placeholder="Optional note"></textarea>
    </div>
 
-   <div class="actions">
-    <button type="submit" class="green">Save</button>
-    <button type="button" class="secondary" onclick="closeModal('locationModal')">Cancel</button>
+   <div class="modal-actions">
+    <button class="btn" type="submit">Save Location</button>
+    <button class="btn btn-light" type="button" onclick="closeModal('locationModal')">Cancel</button>
    </div>
   </form>
  </div>
@@ -174,320 +257,483 @@ button.green{background:#087f5b}
 <!-- NODE DETAILS -->
 <div class="modal-bg" id="detailModal">
  <div class="modal">
-  <h2 id="detailTitle">Details</h2>
-  <div id="detailInfo" class="info"></div>
-  <h3 style="font-size:14px">Connections</h3>
-  <div id="connectionList"></div>
-  <div class="actions" id="detailActions"></div>
-  <div class="actions">
-   <button class="secondary" onclick="closeModal('detailModal')">Close</button>
+  <h2 id="detailTitle">Location Details</h2>
+  <div id="detailInfo" class="info-box"></div>
+
+  <h3 style="font-size:13px;margin:17px 0 8px">Connections</h3>
+  <div id="detailConnections"></div>
+
+  <h3 style="font-size:13px;margin:17px 0 8px">Add Connection / Location</h3>
+  <div id="childTypeOptions" class="type-options"></div>
+
+  <div class="modal-actions">
+   <button class="btn btn-blue" onclick="openConnectExisting()">Connect Existing</button>
+   <button class="btn btn-light" onclick="editSelected()">Edit</button>
+   <button class="btn btn-danger" onclick="deleteSelected()">Delete</button>
+  </div>
+  <div class="modal-actions">
+   <button class="btn btn-light" onclick="closeModal('detailModal')">Close</button>
   </div>
  </div>
 </div>
 
-<!-- CONNECT EXISTING NODE -->
+<!-- CONNECT EXISTING -->
 <div class="modal-bg" id="connectModal">
  <div class="modal">
   <h2>Connect Existing Location</h2>
   <div class="field">
    <label>FROM</label>
-   <input id="connectFrom" class="from-box" readonly>
+   <input id="connectFrom" class="from-input" readonly>
   </div>
   <div class="field">
-   <label>SELECT DESTINATION</label>
+   <label>TO</label>
    <select id="connectTo"></select>
   </div>
   <div class="field">
    <label>Connection Type</label>
-   <select id="connectType">
-    <option>Fiber</option><option>LAN</option>
-    <option>Wireless</option><option>Other</option>
-   </select>
+   <select id="connectCable"></select>
   </div>
-  <div class="actions">
-   <button class="green" onclick="saveConnection()">Connect</button>
-   <button class="secondary" onclick="closeModal('connectModal')">Cancel</button>
+  <div class="modal-actions">
+   <button class="btn" onclick="saveExistingConnection()">Connect</button>
+   <button class="btn btn-light" onclick="closeModal('connectModal')">Cancel</button>
   </div>
  </div>
 </div>
 
-<div id="toast"></div>
+<div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-/* =========================================
-   ONE ONLINE NETWORK MAP
-   Data is stored in browser localStorage.
-========================================= */
+/* ==========================================
+   ONE ONLINE MAP
+   Reads exact settings keys from setting.html
+========================================== */
 
-const DATA_KEY = "one_online_map_data_v1";
-const OLD_KEY = "one_online_hierarchical_map_v1";
-const ITEMS_KEY = "one_online_map_items_v1";
+const K_VIEW='one_online_map_view_v1';
+const K_TYPES='one_online_map_types_v1';
+const K_CONNECTION_TYPES='one_online_connection_types_v1';
+const K_WIRE='one_online_map_wire_settings_v1';
+const K_DATA='one_online_map_data_v1';
+const K_ITEMS='one_online_map_items_v1';
+const K_OLD='one_online_hierarchical_map_v1';
 
-const ALLOWED = {
- main_box: ["sub_box","pole"],
- sub_box: ["customer","sub_box","pole"],
- pole: ["pole"],
- customer: []
-};
+const DEFAULT_TYPES=[
+ {id:'main_box',name:'Main Box',icon:'🗄️',color:'#e74c3c',enabled:true},
+ {id:'sub_box',name:'Sub Box',icon:'📦',color:'#2878d0',enabled:true},
+ {id:'pole',name:'Pole',icon:'🗼',color:'#e89b21',enabled:true},
+ {id:'customer',name:'Customer',icon:'🏠',color:'#12a66a',enabled:true}
+];
 
-const TYPES = {
- main_box:{label:"Main Box",icon:"🗄️",css:"main"},
- sub_box:{label:"Sub Box",icon:"📦",css:"sub"},
- pole:{label:"Pole",icon:"🗼",css:"pole"},
- customer:{label:"Customer",icon:"🏠",css:"customer"}
-};
+const DEFAULT_CONNECTIONS=[
+ {id:'fiber',name:'Fiber',color:'#19d69a',enabled:true},
+ {id:'cable',name:'Cable',color:'#2878d0',enabled:true},
+ {id:'wireless',name:'Wireless',color:'#e6a23c',enabled:true},
+ {id:'direct',name:'Direct Link',color:'#a855f7',enabled:true}
+];
 
-let data = {items:[],connections:[]};
-let selectedId = null;
-let markerLayer = {};
-let wireLayer = [];
-let pickerMarker = null;
+let data={items:[],connections:[]};
+let map;
+let baseLayers={};
+let markerLayers={};
+let wireLayers=[];
+let selectedId=null;
+let toastTimer=null;
 
-/* MAP */
-const map = L.map("map").setView([22.3569,91.7832],13);
-
-const roads = L.tileLayer(
- "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
- {maxZoom:20,attribution:"© OpenStreetMap"}
-).addTo(map);
-
-const satellite = L.tileLayer(
- "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
- {maxZoom:19}
-);
-
-const hybrid = L.layerGroup([
- satellite,
- L.tileLayer(
- "https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png",
- {maxZoom:20}
- )
-]);
-
-L.control.layers({
- "Road Map":roads,
- "Satellite":satellite,
- "Hybrid":hybrid
- }).addTo(map);
-
-/* DATA LOAD + OLD DATA MIGRATION */
-function loadData(){
+/* STORAGE */
+function read(key,fallback){
  try{
-  const saved=localStorage.getItem(DATA_KEY);
-  if(saved){
-   data=JSON.parse(saved);
-  }else{
-   const old=JSON.parse(localStorage.getItem(OLD_KEY)||"null");
-   if(old && Array.isArray(old)){
-    data.items=old;
-   }else if(old && Array.isArray(old.items)){
-    data.items=old.items;
-   }
-
-   data.connections=[];
-   data.items.forEach(n=>{
-    if(n.parentId){
-     data.connections.push({
-      id:uid(),from:n.parentId,to:n.id,type:"Fiber"
-     });
-    }
-   });
-  }
+  const v=localStorage.getItem(key);
+  return v===null?fallback:JSON.parse(v);
+ }catch(e){return fallback}
+}
+function write(key,value){
+ try{
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
  }catch(e){
-  data={items:[],connections:[]};
+  notify('Could not save data in browser storage');
+  return false;
  }
- if(!Array.isArray(data.items))data.items=[];
- if(!Array.isArray(data.connections))data.connections=[];
+}
+function getTypes(){
+ const a=read(K_TYPES,null);
+ return Array.isArray(a)?a:DEFAULT_TYPES.map(x=>({...x}));
+}
+function getConnections(){
+ const a=read(K_CONNECTION_TYPES,null);
+ return Array.isArray(a)?a:DEFAULT_CONNECTIONS.map(x=>({...x}));
+}
+function getWire(){
+ return {
+  color:'#19d69a',width:4,opacity:.95,speed:1.1,
+  animated:true,dotted:true,
+  ...read(K_WIRE,{})
+ };
+}
+function uid(){
+ return 'map_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+}
+function saveData(){
+ write(K_DATA,data);
+ write(K_ITEMS,data.items);
+}
+
+/* MIGRATE OLD MAP DATA */
+function loadData(){
+ let saved=read(K_DATA,null);
+
+ if(saved && Array.isArray(saved.items)){
+  data.items=saved.items;
+  data.connections=Array.isArray(saved.connections)?saved.connections:[];
+ }else{
+  const old=read(K_OLD,null);
+  if(Array.isArray(old))data.items=old;
+  else if(old && Array.isArray(old.items))data.items=old.items;
+
+  data.connections=[];
+  data.items.forEach(n=>{
+   if(n.parentId){
+    data.connections.push({
+     id:uid(),from:n.parentId,to:n.id,type:'Fiber'
+    });
+   }
+  });
+ }
+
+ data.items=data.items.map(n=>({
+  ...n,
+  id:n.id||uid(),
+  type:n.type||n.typeId||'customer',
+  lat:Number(n.lat),
+  lng:Number(n.lng)
+ }));
+
+ data.connections=data.connections.filter(c=>
+  c && c.from && c.to
+ );
+
  saveData();
 }
 
-function uid(){
- return "N"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-}
+/* MAP INIT */
+function initMap(){
+ map=L.map('map',{zoomControl:true}).setView([23.8103,90.4125],13);
 
-function saveData(){
- localStorage.setItem(DATA_KEY,JSON.stringify(data));
- localStorage.setItem(ITEMS_KEY,JSON.stringify(data.items));
-}
-
-/* MAP DRAW */
-function draw(){
- Object.values(markerLayer).forEach(m=>map.removeLayer(m));
- markerLayer={};
-
- wireLayer.forEach(w=>map.removeLayer(w));
- wireLayer=[];
-
- const wireSettings=JSON.parse(
-  localStorage.getItem("one_online_map_wire_settings_v1")||"{}"
+ baseLayers.road=L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom:20,attribution:'© OpenStreetMap'}
  );
 
- data.connections.forEach(c=>{
-  const a=getNode(c.from),b=getNode(c.to);
-  if(!a||!b)return;
+ baseLayers.satellite=L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {maxZoom:19}
+ );
 
-  const color=c.color||wireSettings.color||"#22c7a0";
-  const dotted=wireSettings.dotted!==false;
-  const animated=wireSettings.animated!==false;
+ const hybrid=L.layerGroup([
+  baseLayers.satellite,
+  L.tileLayer(
+   'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+   {maxZoom:19}
+  )
+ ]);
+ baseLayers.hybrid=hybrid;
+
+ applyMapView();
+}
+
+/* APPLY SETTINGS MAP VIEW */
+function applyMapView(){
+ if(!map)return;
+
+ Object.values(baseLayers).forEach(layer=>{
+  if(map.hasLayer(layer))map.removeLayer(layer);
+ });
+
+ const view=read(K_VIEW,'road');
+
+ if(view==='road'){
+  baseLayers.road.addTo(map);
+ }else if(view==='satellite'){
+  baseLayers.satellite.addTo(map);
+ }else if(view==='hybrid'){
+  baseLayers.hybrid.addTo(map);
+ }else if(view==='network'){
+  /* Network Only: no road/satellite tiles */
+ }else{
+  baseLayers.road.addTo(map);
+ }
+}
+
+/* LOCATION HELPERS */
+function getNode(id){
+ return data.items.find(n=>String(n.id)===String(id));
+}
+function getType(typeId){
+ return getTypes().find(t=>String(t.id)===String(typeId)) ||
+ {id:typeId,name:typeId,icon:'📍',color:'#1685ef',enabled:true};
+}
+function validCoord(lat,lng){
+ return Number.isFinite(Number(lat)) &&
+ Number.isFinite(Number(lng)) &&
+ Math.abs(Number(lat))<=90 &&
+ Math.abs(Number(lng))<=180;
+}
+function escapeHTML(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+function notify(message){
+ const el=document.getElementById('toast');
+ el.textContent=message;
+ el.style.display='block';
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.style.display='none',2400);
+}
+
+/* CONNECTION TYPE HELPERS */
+function enabledConnections(){
+ const a=getConnections().filter(c=>c.enabled!==false);
+ return a.length?a:DEFAULT_CONNECTIONS;
+}
+function fillCableSelect(selectId,selected){
+ const el=document.getElementById(selectId);
+ const types=enabledConnections();
+ el.innerHTML=types.map(t=>
+  `<option value="${escapeHTML(t.id)}" ${String(t.id)===String(selected)?'selected':''}>${escapeHTML(t.name)}</option>`
+ ).join('');
+}
+function getConnectionType(idOrName){
+ return getConnections().find(c=>
+  String(c.id)===String(idOrName) ||
+  String(c.name)===String(idOrName)
+ );
+}
+
+/* DRAW MAP */
+function clearLayers(){
+ Object.values(markerLayers).forEach(m=>map.removeLayer(m));
+ markerLayers={};
+ wireLayers.forEach(l=>map.removeLayer(l));
+ wireLayers=[];
+}
+
+function drawMap(){
+ if(!map)return;
+ clearLayers();
+
+ const wire=getWire();
+
+ /* Draw independent connections */
+ data.connections.forEach(c=>{
+  const from=getNode(c.from);
+  const to=getNode(c.to);
+  if(!from||!to)return;
+  if(!validCoord(from.lat,from.lng)||!validCoord(to.lat,to.lng))return;
+
+  const cable=getConnectionType(c.type);
+  const color=c.color||cable?.color||wire.color||'#19d69a';
 
   const line=L.polyline(
-   [[a.lat,a.lng],[b.lat,b.lng]],
+   [[from.lat,from.lng],[to.lat,to.lng]],
    {
-    color,
-    weight:Number(wireSettings.width)||3,
-    opacity:wireSettings.opacity==null?.9:Number(wireSettings.opacity),
-    dashArray:dotted?"2 11":null,
-    lineCap:"round"
+    color:color,
+    weight:Number(c.width)||Number(wire.width)||4,
+    opacity:wire.opacity==null?.95:Number(wire.opacity),
+    dashArray:wire.dotted===false?null:'2 11',
+    lineCap:'round'
    }
   ).addTo(map);
 
-  if(dotted && animated){
-   line.getElement()?.classList.add("wire");
-   line.on("add",()=>line.getElement()?.classList.add("wire"));
+  if(wire.dotted!==false && wire.animated!==false){
+   line.on('add',()=>{
+    const el=line.getElement();
+    if(el){
+     el.style.animation=`mapWireFlow ${1.1/(Number(wire.speed)||1.1)}s linear infinite`;
+    }
+   });
+   const style=document.createElement('style');
+   style.textContent='@keyframes mapWireFlow{to{stroke-dashoffset:-26}}';
+   document.head.appendChild(style);
+   if(line.getElement()){
+    line.getElement().style.animation=`mapWireFlow ${1.1/(Number(wire.speed)||1.1)}s linear infinite`;
+   }
   }
 
-  line.bindTooltip((a.name||"")+
-   " → "+(b.name||"")+" ("+(c.type||"Fiber")+")");
-  wireLayer.push(line);
+  const cableName=cable?.name||c.type||'Connection';
+  line.bindTooltip(
+   `${escapeHTML(from.name)} → ${escapeHTML(to.name)} · ${escapeHTML(cableName)}`
+  );
+  wireLayers.push(line);
  });
 
+ /* Draw location markers */
  data.items.forEach(n=>{
   if(!validCoord(n.lat,n.lng))return;
-  const t=TYPES[n.type]||TYPES.customer;
+  const type=getType(n.type);
+  const icon=type.icon||'📍';
+  const color=type.color||'#1685ef';
 
-  const icon=L.divIcon({
-   className:"",
-   html:`<div class="node-icon ${t.css}">${t.icon}</div>`,
-   iconSize:[40,40],
-   iconAnchor:[20,20]
+  const markerIcon=L.divIcon({
+   className:'',
+   html:`<div class="node-marker" style="background:${escapeHTML(color)}">${escapeHTML(icon)}</div>`,
+   iconSize:[42,42],iconAnchor:[21,21]
   });
 
   const marker=L.marker([n.lat,n.lng],{
-   icon,draggable:true
+   icon:markerIcon,draggable:true
   }).addTo(map);
 
-  marker.bindTooltip(n.name||t.label);
-  marker.on("click",()=>showDetails(n.id));
-
-  marker.on("dragend",()=>{
-   const p=marker.getLatLng();
-   n.lat=p.lat;
-   n.lng=p.lng;
-   saveData();
-   draw();
-   toast("Location updated");
+  marker.bindTooltip(escapeHTML(n.name||type.name),{
+   className:'node-label',direction:'top',offset:[0,-18]
   });
 
-  markerLayer[n.id]=marker;
+  marker.on('click',()=>showDetails(n.id));
+
+  marker.on('dragend',()=>{
+   const p=marker.getLatLng();
+   n.lat=p.lat;n.lng=p.lng;
+   saveData();
+   drawMap();
+   notify('Location updated');
+  });
+
+  markerLayers[n.id]=marker;
  });
+
+ renderLocationList();
+ renderLegend();
 }
 
-function validCoord(lat,lng){
- return Number.isFinite(Number(lat))&&
- Number.isFinite(Number(lng))&&
- Math.abs(Number(lat))<=90&&Math.abs(Number(lng))<=180;
+/* LEGEND */
+function renderLegend(){
+ const types=getTypes().filter(t=>t.enabled!==false);
+ document.getElementById('mapLegend').innerHTML=types.map(t=>`
+  <span class="legend-item">
+   <span class="legend-dot" style="background:${escapeHTML(t.color)}"></span>
+   ${escapeHTML(t.icon||'📍')} ${escapeHTML(t.name)}
+  </span>
+ `).join('');
 }
 
-function getNode(id){
- return data.items.find(n=>n.id===id);
+/* MAP LOCATION LIST */
+function renderLocationList(){
+ const el=document.getElementById('locationList');
+ if(!data.items.length){
+  el.innerHTML='<div class="panel-row">No locations added yet.</div>';
+  return;
+ }
+ el.innerHTML=data.items.map(n=>{
+  const t=getType(n.type);
+  return `<div class="panel-row">
+   <b>${escapeHTML(t.icon)} ${escapeHTML(n.name)}</b>
+   <small>${escapeHTML(t.name)} · ${Number(n.lat).toFixed(5)}, ${Number(n.lng).toFixed(5)}</small>
+   <div class="panel-buttons">
+    <button class="btn btn-light" onclick="focusNode('${escapeHTML(n.id)}')">View</button>
+    <button class="btn btn-light" onclick="showDetails('${escapeHTML(n.id)}')">Details</button>
+   </div>
+  </div>`;
+ }).join('');
+}
+function focusNode(id){
+ const n=getNode(id);
+ if(!n)return;
+ map.setView([n.lat,n.lng],17);
+ if(markerLayers[id])markerLayers[id].openTooltip();
+}
+function togglePanel(){
+ document.getElementById('locationPanel').classList.toggle('show');
 }
 
-/* FORM */
-function openMainForm(){
- openLocationForm("main_box",null);
+/* LOCATION TYPE FORM */
+function openMainBox(){
+ const mainType=getTypes().find(t=>
+  t.enabled!==false &&
+  (String(t.id)==='main_box'||t.name.toLowerCase()==='main box')
+ );
+ if(mainType){
+  openLocationForm(mainType.id,null);
+ }else{
+  notify('Please add or enable a Main Box type in Map Settings');
+ }
 }
 
-function openLocationForm(type,sourceId,editId=null){
+function openLocationForm(typeId,sourceId,editId){
+ const type=getType(typeId);
  const node=editId?getNode(editId):null;
- if(!node && sourceId && !ALLOWED[getNode(sourceId)?.type]?.includes(type)){
-  toast("This connection is not allowed");
+ const source=sourceId?getNode(sourceId):null;
+
+ if(!node && type.enabled===false){
+  notify('This location type is hidden in Settings');
   return;
  }
 
- document.getElementById("locationForm").reset();
- document.getElementById("editId").value=editId||"";
- document.getElementById("nodeType").value=type;
- document.getElementById("sourceId").value=sourceId||"";
- document.getElementById("formTitle").textContent=
-  node?"Edit "+TYPES[type].label:"Add "+TYPES[type].label;
+ document.getElementById('locationForm').reset();
+ document.getElementById('editId').value=editId||'';
+ document.getElementById('formType').value=typeId;
+ document.getElementById('sourceId').value=sourceId||'';
 
- const source=sourceId?getNode(sourceId):null;
- document.getElementById("fromName").value=
-  node ? (node.fromName||"") : (source?source.name:"Internet Source");
+ document.getElementById('locationTitle').textContent=
+  node?'Edit '+type.name:'Add '+type.name;
 
- document.getElementById("nameLabel").textContent=
-  TYPES[type].label+" Name";
+ document.getElementById('nameLabel').textContent=type.name+' Name';
+ document.getElementById('nodeName').value=node?.name||'';
+ document.getElementById('nodeIP').value=node?.ip||'';
+ document.getElementById('nodeCode').value=node?.code||'';
+ document.getElementById('nodeLocation').value=node?.location||'';
+ document.getElementById('nodeAddress').value=node?.address||'';
+ document.getElementById('nodeNote').value=node?.note||'';
+ document.getElementById('coordinates').value=
+  node?`${node.lat}, ${node.lng}`:'';
 
- document.getElementById("nodeName").value=node?.name||"";
- document.getElementById("nodeIP").value=node?.ip||"";
- document.getElementById("nodeCode").value=node?.code||"";
- document.getElementById("nodeLocation").value=node?.location||"";
- document.getElementById("nodeAddress").value=node?.address||"";
- document.getElementById("coordinates").value=
-  node?`${node.lat}, ${node.lng}`:"";
- document.getElementById("nodeNote").value=node?.note||"";
+ document.getElementById('fromName').value=
+  node?(node.fromName||''):(source?source.name:'Internet Source');
 
- document.getElementById("ipField").style.display=
-  type==="customer"?"block":"none";
+ const typeName=String(type.name||'').toLowerCase();
+ const isCustomer=typeName.includes('customer');
 
- document.getElementById("codeField").style.display=
-  type==="customer"?"none":"block";
+ document.getElementById('ipField').style.display=isCustomer?'block':'none';
+ document.getElementById('codeField').style.display=isCustomer?'none':'block';
+ document.getElementById('locationField').style.display=isCustomer?'block':'none';
+ document.getElementById('codeLabel').textContent=typeName.includes('pole')?'Box Code':type.name+' Code';
+ document.getElementById('addressLabel').textContent=type.name+' Address';
 
- document.getElementById("locationField").style.display=
-  type==="customer"?"block":"none";
+ document.getElementById('connectionField').style.display=source?'block':'none';
+ fillCableSelect('connectionType');
 
- document.getElementById("codeLabel").textContent=
-  type==="pole"?"Box Code":
-  type==="sub_box"?"Sub Box Code":"Main Box Code";
-
- document.getElementById("addressLabel").textContent=
-  TYPES[type].label+" Address";
-
- document.getElementById("locationModal").style.display="flex";
+ document.getElementById('locationModal').classList.add('show');
 }
 
-function closeModal(id){
- document.getElementById(id).style.display="none";
-}
-
-document.getElementById("locationForm").addEventListener("submit",function(e){
+/* SAVE LOCATION */
+document.getElementById('locationForm').addEventListener('submit',e=>{
  e.preventDefault();
 
- const id=document.getElementById("editId").value;
- const type=document.getElementById("nodeType").value;
- const sourceId=document.getElementById("sourceId").value;
- const name=document.getElementById("nodeName").value.trim();
- const coords=document.getElementById("coordinates").value.trim();
+ const editId=document.getElementById('editId').value;
+ const typeId=document.getElementById('formType').value;
+ const sourceId=document.getElementById('sourceId').value;
+ const source=sourceId?getNode(sourceId):null;
+ const old=editId?getNode(editId):null;
+ const name=document.getElementById('nodeName').value.trim();
+ const parts=document.getElementById('coordinates').value.split(',');
 
- if(!name){toast("Enter name");return;}
-
- const parts=coords.split(",");
- if(parts.length!==2){toast("Enter coordinates: latitude, longitude");return;}
+ if(!name){notify('Please enter location name');return}
+ if(parts.length!==2){notify('Enter latitude, longitude');return}
 
  const lat=Number(parts[0].trim());
  const lng=Number(parts[1].trim());
-
- if(!validCoord(lat,lng)){
-  toast("Invalid map coordinates");
-  return;
- }
-
- const source=sourceId?getNode(sourceId):null;
- const old=id?getNode(id):null;
+ if(!validCoord(lat,lng)){notify('Invalid coordinates');return}
 
  const node={
   id:old?old.id:uid(),
-  type,
-  name,
-  lat,lng,
-  ip:document.getElementById("nodeIP").value.trim(),
-  code:document.getElementById("nodeCode").value.trim(),
-  location:document.getElementById("nodeLocation").value.trim(),
-  address:document.getElementById("nodeAddress").value.trim(),
-  note:document.getElementById("nodeNote").value.trim(),
-  fromName:old?old.fromName:(source?source.name:"Internet Source"),
+  type:typeId,
+  name,lat,lng,
+  ip:document.getElementById('nodeIP').value.trim(),
+  code:document.getElementById('nodeCode').value.trim(),
+  location:document.getElementById('nodeLocation').value.trim(),
+  address:document.getElementById('nodeAddress').value.trim(),
+  note:document.getElementById('nodeNote').value.trim(),
+  fromName:old?old.fromName:(source?source.name:'Internet Source'),
   createdAt:old?.createdAt||new Date().toISOString()
  };
 
@@ -495,202 +741,220 @@ document.getElementById("locationForm").addEventListener("submit",function(e){
   Object.assign(old,node);
  }else{
   data.items.push(node);
-
   if(source){
-   addEdge(source.id,node.id,
-    document.getElementById("connectionType").value);
+   const cableId=document.getElementById('connectionType').value;
+   addConnection(source.id,node.id,cableId);
   }
  }
 
  saveData();
- closeModal("locationModal");
- draw();
- toast(old?"Updated successfully":"Location added successfully");
- showDetails(node.id);
+ closeModal('locationModal');
+ drawMap();
+ map.setView([lat,lng],16);
+ notify(old?'Location updated':'Location added');
+ if(!old)showDetails(node.id);
 });
 
 /* CONNECTIONS */
-function addEdge(from,to,type){
- if(from===to)return false;
- const exists=data.connections.some(c=>c.from===from&&c.to===to);
- if(exists)return false;
+function addConnection(from,to,type){
+ if(!from||!to||from===to)return false;
 
+ const duplicate=data.connections.some(c=>
+  String(c.from)===String(from)&&String(c.to)===String(to)
+ );
+ if(duplicate)return false;
+
+ const cable=getConnectionType(type);
  data.connections.push({
-  id:uid(),from,to,type:type||"Fiber",
+  id:uid(),
+  from,to,
+  type:type||cable?.id||'fiber',
   createdAt:new Date().toISOString()
  });
  return true;
 }
 
-function openConnect(id){
- const source=getNode(id);
- if(!source)return;
-
- const allowed=ALLOWED[source.type]||[];
- const destinations=data.items.filter(n=>
-  n.id!==id && allowed.includes(n.type)
- );
-
- if(!destinations.length){
-  toast("No available destination. Create a new location first.");
-  return;
- }
-
- document.getElementById("connectFrom").value=source.name;
- document.getElementById("connectTo").innerHTML=
-  destinations.map(n=>
-   `<option value="${n.id}">${TYPES[n.type].label} — ${escapeHTML(n.name)}</option>`
-  ).join("");
-
- selectedId=id;
- document.getElementById("connectModal").style.display="flex";
-}
-
-function saveConnection(){
- const to=document.getElementById("connectTo").value;
- const type=document.getElementById("connectType").value;
-
- if(!selectedId||!to)return;
-
- if(!addEdge(selectedId,to,type)){
-  toast("This connection already exists");
-  return;
- }
-
- saveData();
- closeModal("connectModal");
- draw();
- toast("Connection created");
- showDetails(selectedId);
-}
-
-/* NODE DETAILS */
+/* DETAILS */
 function showDetails(id){
  const n=getNode(id);
  if(!n)return;
  selectedId=id;
 
- const type=TYPES[n.type];
- document.getElementById("detailTitle").textContent=
-  type.icon+" "+n.name;
+ const type=getType(n.type);
+ document.getElementById('detailTitle').textContent=
+  `${type.icon||'📍'} ${n.name}`;
 
- const source=n.fromName||"Internet Source";
-
- document.getElementById("detailInfo").innerHTML=`
-  <div class="type-tag">${type.label}</div>
+ document.getElementById('detailInfo').innerHTML=`
+  <b>Type:</b> ${escapeHTML(type.name)}<br>
   <b>Name:</b> ${escapeHTML(n.name)}<br>
-  <b>From:</b> ${escapeHTML(source)}<br>
-  ${n.ip?`<b>Customer IP:</b> ${escapeHTML(n.ip)}<br>`:""}
-  ${n.code?`<b>Code:</b> ${escapeHTML(n.code)}<br>`:""}
-  ${n.location?`<b>Location:</b> ${escapeHTML(n.location)}<br>`:""}
-  <b>Address:</b> ${escapeHTML(n.address||"Not added")}<br>
+  <b>From:</b> ${escapeHTML(n.fromName||'Internet Source')}<br>
+  ${n.ip?`<b>Customer IP:</b> ${escapeHTML(n.ip)}<br>`:''}
+  ${n.code?`<b>Code:</b> ${escapeHTML(n.code)}<br>`:''}
+  ${n.location?`<b>Location:</b> ${escapeHTML(n.location)}<br>`:''}
+  <b>Address:</b> ${escapeHTML(n.address||'Not added')}<br>
   <b>Coordinates:</b> ${n.lat}, ${n.lng}
-  ${n.note?`<br><b>Note:</b> ${escapeHTML(n.note)}`:""}
+  ${n.note?`<br><b>Note:</b> ${escapeHTML(n.note)}`:''}
  `;
 
- const edges=data.connections.filter(c=>c.from===id||c.to===id);
- document.getElementById("connectionList").innerHTML=edges.length?
+ const edges=data.connections.filter(c=>
+  String(c.from)===String(id)||String(c.to)===String(id)
+ );
+
+ document.getElementById('detailConnections').innerHTML=edges.length?
  edges.map(c=>{
-  const other=getNode(c.from===id?c.to:c.from);
-  if(!other)return "";
-  return `<div class="conn-item">
-   ${c.from===id?"➡ Connected To":"⬅ Connected From"}:
-   <b>${escapeHTML(other.name)}</b>
-   <span style="color:#91a3bd">(${TYPES[other.type].label})</span>
-   <br>Type: ${escapeHTML(c.type||"Fiber")}
-   <button class="danger" style="float:right;padding:5px 8px"
-    onclick="deleteEdge('${c.id}')">Remove</button>
+  const outgoing=String(c.from)===String(id);
+  const other=getNode(outgoing?c.to:c.from);
+  if(!other)return '';
+  const ct=getConnectionType(c.type);
+  return `<div class="connection-row">
+   ${outgoing?'➡ To':'⬅ From'}:
+   <b>${escapeHTML(other.name)}</b><br>
+   <small>${escapeHTML(getType(other.type).name)} · ${escapeHTML(ct?.name||c.type||'Connection')}</small>
+   <button class="btn btn-danger" style="float:right;padding:5px 8px"
+    onclick="removeConnection('${escapeHTML(c.id)}')">Remove</button>
+   <div style="clear:both"></div>
   </div>`;
- }).join(""):"No connections yet";
+ }).join(''):'<div class="connection-row">No connections yet.</div>';
 
- const actions=document.getElementById("detailActions");
- actions.innerHTML="";
-
- const allowed=ALLOWED[n.type]||[];
-
- if(allowed.length){
-  addAction(actions,"＋ Add Connected Node","green",()=>{
-   closeModal("detailModal");
-   const choice=allowed.length===1?allowed[0]:null;
-   if(choice){
-    openLocationForm(choice,id);
-   }else{
-    showChildChoices(id,allowed);
-   }
-  });
-  addAction(actions,"Connect Existing","secondary",()=>openConnect(id));
- }
-
- addAction(actions,"Edit","secondary",()=>{
-  closeModal("detailModal");
-  openLocationForm(n.type,null,n.id);
- });
-
- addAction(actions,"Delete","danger",()=>deleteNode(id));
-
- document.getElementById("detailModal").style.display="flex";
+ renderChildOptions(n);
+ document.getElementById('detailModal').classList.add('show');
 }
 
-function addAction(parent,label,cls,fn){
- const b=document.createElement("button");
- b.textContent=label;
- b.className=cls;
- b.onclick=fn;
- parent.appendChild(b);
+/* ADD CHILD LOCATION TYPES
+   Settings has no connection-rules editor.
+   Therefore any enabled type can be selected here.
+*/
+function renderChildOptions(source){
+ const types=getTypes().filter(t=>t.enabled!==false);
+ const el=document.getElementById('childTypeOptions');
+
+ el.innerHTML=types.map(t=>`
+  <button class="type-choice" onclick="addChild('${escapeHTML(t.id)}')">
+   ${escapeHTML(t.icon||'📍')} ${escapeHTML(t.name)}
+  </button>
+ `).join('');
+}
+function addChild(typeId){
+ const source=getNode(selectedId);
+ if(!source)return;
+ closeModal('detailModal');
+ openLocationForm(typeId,source.id);
 }
 
-function showChildChoices(id,allowed){
- const names=allowed.map(t=>TYPES[t].label).join(" / ");
- const answer=prompt("Which location do you want to add?\n"+names+"\nEnter: "+allowed.join(", "));
- if(!answer)return;
- const type=allowed.find(t=>t===answer.trim().toLowerCase().replaceAll(" ","_"));
- if(!type){
-  toast("Invalid type");
+/* CONNECT EXISTING NODE */
+function openConnectExisting(){
+ const source=getNode(selectedId);
+ if(!source)return;
+
+ const destinations=data.items.filter(n=>n.id!==source.id);
+ if(!destinations.length){
+  notify('Add another location first');
   return;
  }
- openLocationForm(type,id);
-}
 
-function deleteEdge(edgeId){
- if(!confirm("Remove this connection?"))return;
- data.connections=data.connections.filter(c=>c.id!==edgeId);
+ document.getElementById('connectFrom').value=source.name;
+ document.getElementById('connectTo').innerHTML=destinations.map(n=>
+  `<option value="${escapeHTML(n.id)}">${escapeHTML(getType(n.type).name)} — ${escapeHTML(n.name)}</option>`
+ ).join('');
+
+ fillCableSelect('connectCable');
+ document.getElementById('connectModal').classList.add('show');
+}
+function saveExistingConnection(){
+ const to=document.getElementById('connectTo').value;
+ const cable=document.getElementById('connectCable').value;
+
+ if(!addConnection(selectedId,to,cable)){
+  notify('This connection already exists or is invalid');
+  return;
+ }
+
+ const target=getNode(to);
+ if(target && !target.fromName){
+  target.fromName=getNode(selectedId)?.name||'';
+ }
  saveData();
- draw();
+ closeModal('connectModal');
+ closeModal('detailModal');
+ drawMap();
+ notify('Connection saved');
  showDetails(selectedId);
 }
 
-function deleteNode(id){
- if(!confirm("Delete this location and all its connections?"))return;
- data.items=data.items.filter(n=>n.id!==id);
- data.connections=data.connections.filter(c=>c.from!==id&&c.to!==id);
+/* REMOVE / EDIT / DELETE */
+function removeConnection(id){
+ if(!confirm('Remove this connection?'))return;
+ data.connections=data.connections.filter(c=>String(c.id)!==String(id));
  saveData();
- closeModal("detailModal");
- draw();
- toast("Location deleted");
+ drawMap();
+ showDetails(selectedId);
+}
+function editSelected(){
+ const n=getNode(selectedId);
+ if(!n)return;
+ closeModal('detailModal');
+ openLocationForm(n.type,null,n.id);
+}
+function deleteSelected(){
+ const n=getNode(selectedId);
+ if(!n)return;
+ if(!confirm('Delete this location and its connections?'))return;
+
+ data.items=data.items.filter(x=>String(x.id)!==String(n.id));
+ data.connections=data.connections.filter(c=>
+  String(c.from)!==String(n.id)&&String(c.to)!==String(n.id)
+ );
+ saveData();
+ closeModal('detailModal');
+ drawMap();
+ notify('Location deleted');
 }
 
-function escapeHTML(s){
- return String(s||"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+/* MODAL */
+function closeModal(id){
+ document.getElementById(id).classList.remove('show');
 }
+document.querySelectorAll('.modal-bg').forEach(el=>{
+ el.addEventListener('click',e=>{
+  if(e.target===el)el.classList.remove('show');
+ });
+});
 
-function toast(message){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.style.display="block";
- setTimeout(()=>el.style.display="none",2400);
-}
+/* SETTINGS LIVE SYNC
+   Updates when settings page changes in another tab.
+*/
+window.addEventListener('storage',e=>{
+ if([
+  K_VIEW,K_TYPES,K_CONNECTION_TYPES,K_WIRE,K_DATA
+ ].includes(e.key)){
+  if(e.key===K_DATA){
+   const updated=read(K_DATA,null);
+   if(updated && Array.isArray(updated.items)){
+    data.items=updated.items;
+    data.connections=updated.connections||[];
+   }
+  }
+  applyMapView();
+  drawMap();
+ }
+});
 
-/* INITIALIZE */
+/* Refresh settings when map regains focus */
+window.addEventListener('focus',()=>{
+ applyMapView();
+ drawMap();
+});
+
+/* START */
 loadData();
-draw();
+initMap();
+drawMap();
 
 if(data.items.length){
- const bounds=data.items
+ const coords=data.items
   .filter(n=>validCoord(n.lat,n.lng))
   .map(n=>[n.lat,n.lng]);
- if(bounds.length)map.fitBounds(bounds,{padding:[45,45],maxZoom:15});
+ if(coords.length)map.fitBounds(coords,{padding:[40,40],maxZoom:16});
 }
 </script>
 </body>
