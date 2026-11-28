@@ -4,19 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>ONE ONLINE | Network Map</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 :root{
- --bg:#07111f;
- --panel:#101d30;
- --text:#edf5ff;
- --muted:#91a5bf;
- --line:#263b55;
- --primary:#168bff;
- --green:#19d69a;
- --danger:#f05252;
+ --bg:#07111f;--panel:#101d30;--text:#edf5ff;
+ --muted:#91a5bf;--line:#263b55;--primary:#168bff;
+ --green:#19d69a;--danger:#f05252;
 }
 *{box-sizing:border-box}
 html,body{
@@ -29,36 +23,17 @@ button{cursor:pointer}
 #app{height:100dvh;width:100%;position:relative;overflow:hidden}
 #map{position:absolute;inset:0;z-index:1;background:#0b1728}
 
-.topbar{
- position:absolute;z-index:500;top:12px;left:12px;right:12px;
- min-height:56px;display:flex;align-items:center;
- justify-content:space-between;gap:10px;padding:9px 12px;
- background:rgba(8,19,34,.95);
- border:1px solid #ffffff25;border-radius:15px;
- box-shadow:0 8px 30px #0006;backdrop-filter:blur(12px)
-}
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
-.brand-logo{
- width:36px;height:36px;border-radius:11px;
- display:grid;place-items:center;color:white;
- font-weight:900;font-size:19px;flex-shrink:0;
- background:linear-gradient(135deg,#168bff,#13c99a)
-}
-.brand-title{font-weight:800;font-size:14px;letter-spacing:.5px}
-.brand-sub{font-size:10px;color:var(--muted);margin-top:3px}
-.top-actions{display:flex;align-items:center;gap:7px}
-
-/* SMALL FLOATING EDIT MODE BUTTON */
 .edit-mode-float{
  position:absolute;z-index:600;top:12px;right:12px;
- display:flex;align-items:center;gap:7px;
- padding:9px 13px;border-radius:30px;
- border:1px solid #ffffff35;background:rgba(12,27,46,.94);
- color:#fff;font-size:12px;font-weight:700;
+ display:flex;align-items:center;gap:7px;padding:9px 13px;
+ border-radius:30px;border:1px solid #ffffff35;
+ background:rgba(12,27,46,.94);color:#fff;
+ font-size:12px;font-weight:700;
  box-shadow:0 4px 16px #0006;backdrop-filter:blur(10px)
 }
 .edit-mode-float.active{background:#087d5b;border-color:#19d69a}
 .edit-mode-float:active{transform:scale(.97)}
+
 .btn{
  border:1px solid var(--line);background:#172840;color:var(--text);
  border-radius:10px;padding:10px 13px;font-size:12px;font-weight:700
@@ -67,8 +42,6 @@ button{cursor:pointer}
 .btn.green{background:#087d5b;border-color:#0a9a70;color:white}
 .btn.red{background:#9e303b;border-color:#b43b48;color:white}
 .btn:active{transform:scale(.97)}
-#editBtn.active{background:#087d5b;border-color:#19d69a}
-#addTop{display:none}
 
 .map-tools{
  position:absolute;z-index:450;right:12px;top:62px;
@@ -165,16 +138,10 @@ button{cursor:pointer}
 }
 .leaflet-control-attribution{font-size:9px!important}
 
-/* LIVE FIBER ANIMATION */
-.fiber-base{
- filter:drop-shadow(0 0 3px currentColor)
-}
-.fiber-glow{
- filter:drop-shadow(0 0 7px currentColor)
-}
+.fiber-base{filter:drop-shadow(0 0 3px currentColor)}
+.fiber-glow{filter:drop-shadow(0 0 7px currentColor)}
 .fiber-flow{
- stroke-linecap:round;
- stroke-linejoin:round;
+ stroke-linecap:round;stroke-linejoin:round;
  animation:fiberDataFlow var(--fiber-duration,2.5s) linear infinite;
  will-change:stroke-dashoffset;
 }
@@ -191,14 +158,8 @@ button{cursor:pointer}
 @media(prefers-reduced-motion:reduce){
  .fiber-flow,.fiber-flow-glow{animation:none!important}
 }
-
 @media(max-width:600px){
  .edit-mode-float{top:9px;right:9px;padding:8px 11px;font-size:11px}
- .topbar{top:8px;left:8px;right:8px;padding:8px 9px;min-height:51px}
- .brand-logo{width:32px;height:32px}
- .brand-title{font-size:12px}
- .brand-sub{font-size:9px}
- .btn{padding:9px 10px;font-size:11px}
  .map-tools{top:58px;right:8px}
  .map-tool{width:38px;height:38px}
  .status-pill{left:8px;bottom:12px;font-size:10px}
@@ -262,6 +223,12 @@ button{cursor:pointer}
       <select id="itemSource">
        <option value="">No Source / Root Location</option>
       </select>
+     </div>
+
+     <div class="field full" id="connectionTypeField" style="display:none">
+      <label>Connection Type</label>
+      <select id="itemConnectionType"></select>
+      <small style="color:#91a5bf;font-size:10px">Customer Fiber = green · Main Fiber = red</small>
      </div>
 
      <div class="field full">
@@ -350,11 +317,36 @@ const DEFAULT_TYPES=[
 ];
 
 const DEFAULT_CONNECTIONS=[
- {id:'fiber',name:'Fiber',color:'#19d69a',enabled:true},
+ {id:'fiber',name:'Customer Fiber',color:'#19d69a',enabled:true},
+ {id:'main_fiber',name:'Main Fiber',color:'#ff3030',enabled:true},
  {id:'cable',name:'Cable',color:'#2878d0',enabled:true},
  {id:'wireless',name:'Wireless',color:'#e6a23c',enabled:true},
  {id:'direct',name:'Direct Link',color:'#a855f7',enabled:true}
 ];
+
+/* Keep both fiber options available, while preserving custom connection types. */
+function ensureConnectionTypes(saved){
+ const list=Array.isArray(saved)?saved.map(x=>({...x})):[];
+ let customer=list.find(x=>x.id==='fiber');
+ if(!customer){
+  customer={...DEFAULT_CONNECTIONS[0]};
+  list.unshift(customer);
+ }else{
+  customer.name='Customer Fiber';
+  customer.color='#19d69a';
+  if(customer.enabled===undefined)customer.enabled=true;
+ }
+ let main=list.find(x=>x.id==='main_fiber');
+ if(!main){
+  main={...DEFAULT_CONNECTIONS[1]};
+  list.splice(1,0,main);
+ }else{
+  main.name='Main Fiber';
+  main.color='#ff3030';
+  if(main.enabled===undefined)main.enabled=true;
+ }
+ return list;
+}
 
 const ALLOWED_CHILDREN={
  main_box:['main_box','sub_box','customer'],
@@ -364,13 +356,14 @@ const ALLOWED_CHILDREN={
 };
 
 let types=readJSON(K_TYPES,DEFAULT_TYPES);
-let connectionTypes=readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS);
+let connectionTypes=ensureConnectionTypes(readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS));
 let wire=readJSON(K_WIRE,{
  color:'#19d69a',width:4,opacity:.95,
  speed:1.1,animated:true,dotted:true
 });
 
 let data=loadData();
+localStorage.setItem(K_CONNECTION_TYPES,JSON.stringify(connectionTypes));
 let editMode=false;
 let selectedId=null;
 let editingId=null;
@@ -521,7 +514,7 @@ function drawConnections(){
  const width=Math.max(1,Number(wire.width)||4);
  const opacity=Math.min(1,Math.max(.1,Number(wire.opacity)||.95));
 
- connectionTypes=readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS);
+ connectionTypes=ensureConnectionTypes(readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS));
 
  data.connections.forEach(conn=>{
   const from=getItem(conn.from);
@@ -537,7 +530,6 @@ function drawConnections(){
   const connType=connectionTypes.find(t=>t.id===conn.type);
   const color=connType?.color||wire.color||'#19d69a';
 
-  /* Soft outer glow */
   const glow=L.polyline(coords,{
    color,weight:width+9,opacity:.13,
    lineCap:'round',lineJoin:'round',
@@ -545,7 +537,6 @@ function drawConnections(){
   }).addTo(map);
   connectionLayers.push(glow);
 
-  /* Main solid connection line */
   const base=L.polyline(coords,{
    color,weight:width,opacity,
    lineCap:'round',lineJoin:'round',
@@ -554,36 +545,25 @@ function drawConnections(){
   connectionLayers.push(base);
 
   if(animationEnabled){
-   /*
-    * Moving illuminated data particles.
-    * Source = first coordinate.
-    * Destination = second coordinate.
-    * Negative dash offset makes the particles travel
-    * along the connection towards the destination.
-    */
    const flow=L.polyline(coords,{
     color:'#ffffff',
     weight:Math.max(2,width*.8),
     opacity:.98,
     dashArray:dotted?'1 17':'1 25',
-    lineCap:'round',
-    lineJoin:'round',
-    interactive:false,
-    className:'fiber-flow'
+    lineCap:'round',lineJoin:'round',
+    interactive:false,className:'fiber-flow'
    }).addTo(map);
 
    flow.getElement()?.style.setProperty('--fiber-duration',duration+'s');
    connectionLayers.push(flow);
 
-   /* Additional colored light moving with the white dots */
    const flowGlow=L.polyline(coords,{
     color,
     weight:Math.max(3,width*1.3),
     opacity:.65,
     dashArray:'1 24',
     lineCap:'round',
-    interactive:false,
-    className:'fiber-flow-glow'
+    interactive:false,className:'fiber-flow-glow'
    }).addTo(map);
 
    flowGlow.getElement()?.style.setProperty('--fiber-duration',duration+'s');
@@ -592,7 +572,6 @@ function drawConnections(){
  });
 }
 
-/* Refresh SVG style after Leaflet has created paths */
 function refreshFiberAnimation(){
  const speed=Math.max(.2,Number(wire.speed)||1.1);
  const duration=Math.max(.45,3.5/speed);
@@ -603,7 +582,7 @@ function refreshFiberAnimation(){
 
 function renderAll(){
  types=readJSON(K_TYPES,DEFAULT_TYPES);
- connectionTypes=readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS);
+ connectionTypes=ensureConnectionTypes(readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS));
  wire=readJSON(K_WIRE,wire);
  drawMarkers();
  drawConnections();
@@ -797,6 +776,28 @@ function fillSourceOptions(type,parentId,currentId){
  if(parentId)select.value=parentId;
 }
 
+/* CONNECTION TYPE SELECTOR */
+function fillConnectionTypeOptions(selectedId){
+ const select=document.getElementById('itemConnectionType');
+ select.innerHTML='';
+ connectionTypes.filter(t=>t.enabled!==false).forEach(t=>{
+  const option=document.createElement('option');
+  option.value=t.id;
+  option.textContent=t.name;
+  select.appendChild(option);
+ });
+ if(selectedId && [...select.options].some(o=>o.value===selectedId)){
+  select.value=selectedId;
+ }else if([...select.options].some(o=>o.value==='fiber')){
+  select.value='fiber';
+ }
+}
+function updateConnectionTypeVisibility(){
+ const hasSource=!!document.getElementById('itemSource').value;
+ document.getElementById('connectionTypeField').style.display=hasSource?'flex':'none';
+}
+document.getElementById('itemSource').addEventListener('change',updateConnectionTypeVisibility);
+
 /* OPEN FORM */
 function openForm(item=null,type=null,parentId=null){
  if(!editMode)return toast('Turn on Edit Mode first');
@@ -831,11 +832,15 @@ function openForm(item=null,type=null,parentId=null){
   formType==='customer'?'Internet Source':'Source';
 
  fillSourceOptions(formType,parentId,item?.id);
+ fillConnectionTypeOptions();
 
  if(item){
   const parent=getParent(item);
   document.getElementById('itemSource').value=parent?.id||'';
+  const incoming=data.connections.find(c=>c.to===item.id);
+  if(incoming)fillConnectionTypeOptions(incoming.type);
  }
+ updateConnectionTypeVisibility();
 
  document.getElementById('formBackdrop').classList.add('show');
 }
@@ -849,6 +854,7 @@ document.getElementById('locationForm').onsubmit=e=>{
  const lat=Number(document.getElementById('itemLat').value);
  const lng=Number(document.getElementById('itemLng').value);
  const sourceId=document.getElementById('itemSource').value;
+ const selectedConnectionType=document.getElementById('itemConnectionType').value||'fiber';
 
  if(!name)return toast('Name is required');
  if(!Number.isFinite(lat)||!Number.isFinite(lng))
@@ -857,7 +863,6 @@ document.getElementById('locationForm').onsubmit=e=>{
   return toast('Invalid Latitude or Longitude');
 
  const old=editingId?getItem(editingId):null;
- /* Use the selected form title to identify the new type */
  let type=old?.type;
  if(!type){
   const title=document.getElementById('formTitle').textContent;
@@ -892,15 +897,12 @@ document.getElementById('locationForm').onsubmit=e=>{
   data.items.push(item);
  }
 
- /* Replace incoming connection */
  data.connections=data.connections.filter(c=>c.to!==item.id);
  if(sourceId){
-  const firstConnection=connectionTypes.find(t=>t.enabled!==false);
+  const selectedType=connectionTypes.find(t=>t.id===selectedConnectionType&&t.enabled!==false);
   data.connections.push({
-   id:makeId(),
-   from:sourceId,
-   to:item.id,
-   type:firstConnection?.id||'fiber'
+   id:makeId(),from:sourceId,to:item.id,
+   type:selectedType?.id||'fiber'
   });
  }
 
@@ -923,6 +925,10 @@ function closeModal(id){
 /* SETTING PAGE LIVE SYNC */
 window.addEventListener('storage',e=>{
  if([K_VIEW,K_TYPES,K_CONNECTION_TYPES,K_WIRE].includes(e.key)){
+  if(e.key===K_CONNECTION_TYPES){
+   connectionTypes=ensureConnectionTypes(readJSON(K_CONNECTION_TYPES,DEFAULT_CONNECTIONS));
+   localStorage.setItem(K_CONNECTION_TYPES,JSON.stringify(connectionTypes));
+  }
   renderAll();
   applyMapView();
  }
