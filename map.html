@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ONE ONLINE | Network Map</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#172840;--line:#293b54;--text:#edf4ff;--muted:#91a4bf;--green:#10b981}
@@ -33,7 +33,7 @@
 <header class="topbar">
  <div class="brand"><div class="brand-icon">🗺️</div><div>ONE ONLINE<br><small style="font-size:9px;color:#91a4bf;font-weight:600">NETWORK MAP</small></div></div>
  <div class="top-actions">
-  <span id="syncStatus" class="status">Connecting...</span>
+  <span id="syncStatus" class="status">Starting map...</span>
   <button class="btn" id="viewModeBtn" onclick="toggleEditMode()">👁 View Mode</button>
   <button class="btn" id="undoBtn" onclick="undo()" disabled>↶ Undo</button>
   <button class="btn" id="redoBtn" onclick="redo()" disabled>↷ Redo</button>
@@ -86,7 +86,6 @@
 </div></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 'use strict';
 const API_URL='https://script.google.com/macros/s/AKfycbxmDzfnY3LpvfvHjC4usnZiBT4BX4KZIjVoCGcSULikoTKQaC_mj7cbG_zUaiTyZ4sb8w/exec';
@@ -112,8 +111,72 @@ const $=id=>document.getElementById(id),clone=x=>JSON.parse(JSON.stringify(x));
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>$('toast').classList.remove('show'),2600);}
 function status(s,c=''){$('syncStatus').textContent=s;$('syncStatus').className='status '+c;}
-function apiGet(action){return new Promise((resolve,reject)=>{const callback='oneMapJsonp_'+Date.now()+'_'+Math.floor(Math.random()*1e6);const script=document.createElement('script');let done=false;const timer=setTimeout(()=>finish(new Error('Google Sheets API response timeout')),20000);function finish(err,value){if(done)return;done=true;clearTimeout(timer);delete window[callback];script.remove();err?reject(err):resolve(value);}window[callback]=value=>finish(null,value);script.onerror=()=>finish(new Error('Could not connect to Google Apps Script API'));script.src=API_URL+'?action='+encodeURIComponent(action)+'&callback='+callback+'&_='+Date.now();document.head.appendChild(script);});}
-async function apiPost(action,data){const body=new URLSearchParams();body.set('payload',JSON.stringify(action==='save'?{action,data}:{action,settings:data}));const response=await fetch(API_URL,{method:'POST',mode:'no-cors',body});if(!response)throw new Error('Could not send save request');await new Promise(r=>setTimeout(r,650));let check;for(let i=0;i<4;i++){check=await apiGet(action==='save'?'bootstrap':'settings');if(check&&check.success)break;await new Promise(r=>setTimeout(r,500));}if(!check||check.success!==true)throw new Error(check?.error||'Save verification failed');if(action==='save'){const savedNodes=check.nodes||[],savedLines=check.connections||[];if(savedNodes.length!==data.nodes.length||savedLines.length!==data.connections.length)throw new Error('Save verification mismatch. Please reload and check the sheet.');}else{const saved=check.settings||{};if(Number(saved.centerLat)!==Number(data.centerLat)||Number(saved.centerLng)!==Number(data.centerLng)||Number(saved.zoom)!==Number(data.zoom))throw new Error('Settings verification mismatch. Please reload settings.');}return check;}
+function apiGet(action){
+ return new Promise((resolve,reject)=>{
+  const callback='mapJsonp'+Date.now()+Math.floor(Math.random()*100000);
+  const script=document.createElement('script');
+  let finished=false;
+  const timer=setTimeout(()=>finish(new Error('Google Sheets API response timeout. Check Web App deployment and access permissions.')),25000);
+  function finish(error,value){
+   if(finished)return;
+   finished=true;clearTimeout(timer);
+   try{delete window[callback]}catch(e){window[callback]=undefined}
+   script.remove();
+   error?reject(error):resolve(value);
+  }
+  window[callback]=value=>finish(null,value);
+  script.onerror=()=>finish(new Error('Google Apps Script API could not be reached. Check the /exec URL and deployment access: Anyone.'));
+  script.onload=()=>{if(!finished)setTimeout(()=>{if(!finished)finish(new Error('API loaded but did not return JSONP. Redeploy the latest Code.gs version.'));},100);};
+  script.src=API_URL+'?action='+encodeURIComponent(action)+'&callback='+callback+'&_='+Date.now();
+  (document.head||document.body).appendChild(script);
+ });
+}
+async function apiPost(action,data){
+ const payload=action==='save'?{action:'save',data:data}:{action:'savesettings',settings:data};
+ const body=new URLSearchParams();body.set('payload',JSON.stringify(payload));
+ await fetch(API_URL,{method:'POST',mode:'no-cors',body:body,redirect:'follow'});
+ // Apps Script no-cors POST returns an opaque response. Confirm by reading the sheet again.
+ let check=null,lastError=null;
+ for(let i=0;i<6;i++){
+  await new Promise(r=>setTimeout(r,500+i*350));
+  try{
+   check=await apiGet(action==='save'?'bootstrap':'settings');
+   if(check&&check.success===true)break;
+   lastError=new Error(check?.error||'Google Sheets did not confirm the save.');
+  }catch(e){lastError=e;}
+ }
+ if(!check||check.success!==true)throw lastError||new Error('Save verification failed.');
+ if(action==='save'){
+  const savedNodes=Array.isArray(check.nodes)?check.nodes:[];
+  const savedLines=Array.isArray(check.connections)?check.connections:[];
+  if(savedNodes.length!==data.nodes.length||savedLines.length!==data.connections.length)
+   throw new Error('Save was sent, but the saved customer/location or connection count does not match. Check the Map Nodes and Map Connections sheets.');
+  const savedIds=new Set(savedNodes.map(n=>String(n.id)));
+  if(data.nodes.some(n=>!savedIds.has(String(n.id))))throw new Error('Some locations were not confirmed in Google Sheets.');
+ }else{
+  const saved=check.settings||{};
+  if(Number(saved.centerLat)!==Number(data.centerLat)||Number(saved.centerLng)!==Number(data.centerLng)||Number(saved.zoom)!==Number(data.zoom))
+   throw new Error('Settings save was not confirmed. Reload settings and try again.');
+ }
+ return check;
+}
+function loadLeaflet(){
+ if(window.L)return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  const sources=[
+   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+  ];
+  let index=0;
+  function next(){
+   if(window.L){resolve();return;}
+   if(index>=sources.length){reject(new Error('Map library could not load. Check your internet connection or CDN access.'));return;}
+   const script=document.createElement('script');script.src=sources[index++];script.onload=()=>window.L?resolve():next();script.onerror=()=>{script.remove();next();};
+   document.head.appendChild(script);
+  }
+  next();
+ });
+}
 function initMap(){
  map=L.map('map',{zoomControl:false,preferCanvas:true,renderer:L.canvas({padding:.5})}).setView([settings.centerLat,settings.centerLng],settings.zoom);
  layers.road=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'© OpenStreetMap © CARTO'});
@@ -189,6 +252,22 @@ async function saveSettings(part){settings=Object.assign({},settings,part||{});t
 function normalizeNode(n){return {id:String(n.id||''),type:n.type||'customer',name:n.name||'Unnamed',ip:n.ip||'',code:n.code||'',lat:Number(n.lat),lng:Number(n.lng),address:n.address||'',note:n.note||'',parentId:n.parentId||'',connectionType:n.connectionType||''};}
 function normalizeConnection(c){let p=c.points||c.bends||[];if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){p=[];}}return {id:String(c.id||''),from:String(c.from||c.fromId||''),to:String(c.to||c.toId||''),type:c.type||'direct',points:Array.isArray(p)?p:[]};}
 async function loadAll(){$('loading').style.display='flex';status('Loading...');try{let r=await apiGet('bootstrap');if(!r||!r.success)throw new Error(r?.error||'Could not load map data');nodes=(r.nodes||[]).map(normalizeNode);connections=(r.connections||[]).map(normalizeConnection);settings=Object.assign(clone(DEFAULT_SETTINGS),r.settings||{});if(!Array.isArray(settings.types))settings.types=clone(DEFAULT_SETTINGS.types);if(!Array.isArray(settings.connectionTypes))settings.connectionTypes=clone(DEFAULT_SETTINGS.connectionTypes);settings.wire=Object.assign({},DEFAULT_SETTINGS.wire,settings.wire||{});setLayer(settings.view||'road');renderAll();if(!nodes.length)$('nodeList').innerHTML='<div class="empty">No locations yet. Enable Edit Mode and add your first Main Box or Pole.</div>';status('Connected to Google Sheets','ok');}catch(e){status('Connection error','err');$('nodeList').innerHTML='<div class="empty">Could not load map data.<br>'+esc(e.message)+'</div>';toast(e.message);}finally{$('loading').style.display='none';}}
-window.addEventListener('load',()=>{initMap();historyButtons();loadAll();document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}});});
+window.addEventListener('load',async()=>{
+ try{
+  await loadLeaflet();
+  initMap();
+  historyButtons();
+  await loadAll();
+ }catch(e){
+  status('Map startup error','err');
+  const list=$('nodeList');if(list)list.innerHTML='<div class="empty">'+esc(e.message||'Map could not start')+'</div>';
+  toast(e.message||'Map could not start');
+  const loading=$('loading');if(loading)loading.style.display='none';
+ }
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
+ });
+});
 </script>
 </body></html>
