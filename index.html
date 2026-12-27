@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Web Code Studio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    *{box-sizing:border-box} :root{color-scheme:dark}
+    body{margin:0;background:#0b1020;color:#e5e7eb;font-family:Inter,system-ui,Arial,sans-serif;height:100vh;overflow:hidden}
+    .app{height:100%;display:flex;flex-direction:column}
+    header{height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#111827;border-bottom:1px solid #263247}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px}.logo{width:31px;height:31px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#06b6d4);display:grid;place-items:center;font-weight:900;color:white}
+    .head-right{display:flex;align-items:center;gap:10px}.status{font-size:12px;color:#9ca3af}.menu-wrap{position:relative}
+    .dots{border:1px solid #344155;background:#1f2937;color:#fff;width:38px;height:36px;border-radius:10px;font-size:23px;line-height:1;cursor:pointer}
+    .menu{position:absolute;right:0;top:44px;width:160px;background:#1f2937;border:1px solid #374151;border-radius:12px;padding:6px;display:none;z-index:10;box-shadow:0 14px 35px #0008}
+    .menu.show{display:block}.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#e5e7eb;padding:10px;border-radius:8px;cursor:pointer;font-size:14px}.menu button:hover{background:#374151}.menu .danger{color:#fca5a5}
+    main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px}
+    .panel{min-width:0;min-height:0;background:#111827;border:1px solid #263247;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
+    .panel-head{height:45px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #263247}
+    .panel-title{font-size:13px;font-weight:700;color:#d1d5db}.tabs{display:flex;gap:5px}
+    .tab{border:0;background:transparent;color:#9ca3af;padding:7px 10px;border-radius:7px;font-size:12px;cursor:pointer}
+    .tab.active{background:#312e81;color:#c7d2fe}
+    .editor-area{position:relative;flex:1;min-height:0}
+    textarea{display:none;width:100%;height:100%;resize:none;border:0;outline:0;background:#0d1424;color:#dbeafe;padding:16px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+    textarea.active{display:block}
+    .preview-wrap{flex:1;min-height:0;background:white}.preview-wrap iframe{width:100%;height:100%;border:0;background:#fff}
+    .foot{height:27px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#6b7280;font-size:11px;background:#0d1424}
+    .preview-foot{background:#111827}
+    @media(max-width:700px){body{height:auto;min-height:100%;overflow:auto}.app{min-height:100vh;height:auto}header{position:sticky;top:0;z-index:5}main{display:flex;flex-direction:column;min-height:calc(100vh - 58px)}.panel{height:55vh;min-height:350px}.preview-panel{height:48vh;min-height:300px}.status{display:none}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">&lt;/&gt;</div><span>Web Code Studio</span></div>
+    <div class="head-right"><span class="status" id="saveStatus">Auto-saved</span>
+      <div class="menu-wrap">
+        <button class="dots" id="menuButton" aria-label="Open menu">⋮</button>
+        <div class="menu" id="menu">
+          <button id="runButton">▶ &nbsp; Run</button>
+          <button id="deleteButton" class="danger">⌫ &nbsp; Delete saved code</button>
+          <button id="clearButton">✕ &nbsp; Clear editor</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <div class="panel-head"><span class="panel-title">CODE EDITOR</span>
+        <div class="tabs">
+          <button class="tab active" data-tab="html">HTML</button>
+          <button class="tab" data-tab="css">CSS</button>
+          <button class="tab" data-tab="js">JS</button>
+        </div>
+      </div>
+      <div class="editor-area">
+        <textarea id="htmlCode" class="active" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="HTML code"><!DOCTYPE html>
+<html>
+<head>
+  <title>My First Page</title>
+</head>
+<body>
+  <h1>Hello World! 👋</h1>
+  <p>Edit the HTML, CSS or JS and see the live result.</p>
+  <button onclick="sayHello()">Click Me</button>
+</body>
+</html></textarea>
+        <textarea id="cssCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="CSS code">body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 40px 16px;
+  background: #f0f4ff;
+  color: #172554;
+}
+h1 { color: #4f46e5; }
+button {
+  background: #4f46e5;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  cursor: pointer;
+}</textarea>
+        <textarea id="jsCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript code">function sayHello() {
+  alert("Hello from Web Code Studio!");
+}</textarea>
+      </div>
+      <div class="foot"><span id="activeFile">index.html</span><span>HTML • CSS • JavaScript</span></div>
+    </section>
+    <section class="panel preview-panel">
+      <div class="panel-head"><span class="panel-title">LIVE PREVIEW</span><span class="status">Updates as you type</span></div>
+      <div class="preview-wrap"><iframe id="preview" title="Live preview" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
+      <div class="foot preview-foot"><span>Preview window</span><span id="runStatus">Live</span></div>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+  const ids = {html:'htmlCode',css:'cssCode',js:'jsCode'};
+  const fields = Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,document.getElementById(id)]));
+  const preview = document.getElementById('preview');
+  const menu = document.getElementById('menu');
+  const status = document.getElementById('saveStatus');
+  let active = 'html', timer;
+  const starter = {
+    html: fields.html.value, css: fields.css.value, js: fields.js.value
+  };
+  function getCode(){return Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));}
+  function buildDocument(){
+    const c=getCode();
+    let html=c.html;
+    const style='<style>'+c.css.replace(/<\/style/gi,'<\\/style')+'</style>';
+    const script='<script>'+c.js.replace(/<\/script/gi,'<\\/script')+'<\/script>';
+    if (/<\/head>/i.test(html)) html=html.replace(/<\/head>/i,style+'</head>');
+    else html=style+html;
+    if (/<\/body>/i.test(html)) html=html.replace(/<\/body>/i,script+'</body>');
+    else html+=script;
+    return html;
+  }
+  function run(){preview.srcdoc=buildDocument();document.getElementById('runStatus').textContent='Updated';}
+  function save(){
+    try{localStorage.setItem('webCodeStudio',JSON.stringify(getCode()));status.textContent='Saved';}
+    catch(e){status.textContent='Local save unavailable';}
+  }
+  function update(){clearTimeout(timer);timer=setTimeout(()=>{run();save();},250);}
+  function load(){
+    try{const saved=JSON.parse(localStorage.getItem('webCodeStudio')||'null');if(saved)Object.keys(fields).forEach(k=>{if(typeof saved[k]==='string')fields[k].value=saved[k];});}
+    catch(e){}
+  }
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+    active=btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+    Object.entries(fields).forEach(([k,el])=>el.classList.toggle('active',k===active));
+    document.getElementById('activeFile').textContent=active==='html'?'index.html':active==='css'?'style.css':'script.js';
+  }));
+  Object.values(fields).forEach(el=>el.addEventListener('input',update));
+  document.getElementById('menuButton').addEventListener('click',e=>{e.stopPropagation();menu.classList.toggle('show');});
+  document.addEventListener('click',()=>menu.classList.remove('show'));
+  menu.addEventListener('click',e=>e.stopPropagation());
+  document.getElementById('runButton').addEventListener('click',()=>{run();save();menu.classList.remove('show');});
+  document.getElementById('clearButton').addEventListener('click',()=>{
+    if(!confirm('সব editor খালি করবেন?'))return;
+    Object.values(fields).forEach(el=>el.value='');run();save();menu.classList.remove('show');
+  });
+  document.getElementById('deleteButton').addEventListener('click',()=>{
+    if(!confirm('Browser থেকে saved code মুছে starter code ফিরিয়ে আনবেন?'))return;
+    localStorage.removeItem('webCodeStudio');
+    Object.keys(fields).forEach(k=>fields[k].value=starter[k]);
+    run();status.textContent='Starter restored';menu.classList.remove('show');
+  });
+  load();run();
+  if('serviceWorker' in navigator && location.protocol!=='file:'){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
