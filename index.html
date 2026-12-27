@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>Web Code Studio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Inter,system-ui,Arial,sans-serif;background:#0b1020;color:#e5e7eb}
+body{overflow:hidden}.app{height:100%;display:flex;flex-direction:column}
+header{height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#111827;border-bottom:1px solid #263247;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750}.logo{width:31px;height:31px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#06b6d4);display:grid;place-items:center;font-weight:900}
+.head-right{display:flex;align-items:center;gap:10px}.status{font-size:11px;color:#9ca3af}.menu-wrap{position:relative}
+.dots{width:39px;height:37px;border:1px solid #344155;background:#1f2937;color:white;border-radius:10px;font-size:23px;cursor:pointer}
+.menu{display:none;position:absolute;right:0;top:44px;width:205px;padding:6px;background:#1f2937;border:1px solid #374151;border-radius:12px;box-shadow:0 14px 35px #0009;z-index:30}
+.menu.show{display:block}.menu button{display:block;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#e5e7eb;text-align:left;cursor:pointer;font-size:13px}.menu button:hover{background:#374151}.menu .danger{color:#fca5a5}
+.workspace{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px;gap:0}
+.panel{min-height:90px;min-width:0;background:#111827;border:1px solid #263247;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
+.preview-panel{height:43%;flex:0 0 43%}.editor-panel{height:57%;flex:1 1 auto}
+.panel-head{height:43px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #263247}
+.panel-title{font-size:12px;font-weight:750;letter-spacing:.35px;color:#d1d5db}
+.preview-wrap{flex:1;min-height:0;background:white}.preview-wrap iframe{width:100%;height:100%;border:0;background:white}
+.editor-area{position:relative;flex:1;min-height:0}
+textarea{display:none;width:100%;height:100%;resize:none;border:0;outline:0;background:#0d1424;color:#dbeafe;padding:15px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+textarea.active{display:block}.tabs{display:flex;gap:4px}.tab{border:0;background:transparent;color:#9ca3af;padding:7px 10px;border-radius:7px;font-size:12px;cursor:pointer}.tab.active{background:#312e81;color:#c7d2fe}
+.foot{height:25px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 11px;color:#6b7280;font-size:10px;background:#0d1424}
+.resize-bar{height:14px;flex:0 0 14px;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;user-select:none}
+.resize-bar:after{content:"";width:48px;height:4px;border-radius:8px;background:#4b5563}.resize-bar:hover:after{background:#818cf8}
+.tutor{position:fixed;inset:0;background:#050914b8;z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+.tutor.open{display:flex}.tutor-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#111827;border:1px solid #334155;border-radius:17px;box-shadow:0 20px 70px #000b}
+.tutor-head{padding:15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #263247}.tutor-body{padding:16px;display:grid;gap:12px}
+.lesson-select,.question{width:100%;background:#0d1424;color:#e5e7eb;border:1px solid #334155;border-radius:10px;padding:11px;font:inherit}
+.lesson-box{background:#0d1424;border:1px solid #263247;border-radius:11px;padding:13px;line-height:1.55;font-size:13px}
+.tutor-actions{display:flex;gap:8px;flex-wrap:wrap}.action{border:1px solid #374151;background:#1f2937;color:#e5e7eb;border-radius:9px;padding:9px 12px;cursor:pointer}.primary{background:#4f46e5;border-color:#4f46e5;color:white}
+.small{font-size:11px;color:#9ca3af;line-height:1.5}.hidden{display:none!important}
+.layout-form{display:none;position:fixed;z-index:45;inset:0;background:#050914b8;align-items:center;justify-content:center;padding:14px}.layout-form.open{display:flex}
+.form-card{width:min(390px,100%);background:#111827;border:1px solid #334155;border-radius:16px;padding:18px;display:grid;gap:14px}
+.form-card label{font-size:12px;color:#cbd5e1;display:block;margin-bottom:6px}.form-card input[type=range]{width:100%;accent-color:#6366f1}
+@media(max-width:700px){body{overflow:hidden}.workspace{padding:7px}.preview-panel{height:42%;flex-basis:42%}.editor-panel{height:58%}.panel{border-radius:10px}.status{display:none}.panel-head{height:40px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">&lt;/&gt;</div><span>Web Code Studio</span></div>
+ <div class="head-right"><span class="status" id="saveStatus">Auto-saved</span>
+  <div class="menu-wrap"><button class="dots" id="menuButton" aria-label="Menu">⋮</button>
+   <div class="menu" id="menu">
+    <button id="runButton">▶ &nbsp; Run preview</button>
+    <button id="downloadButton">↓ &nbsp; Download HTML / CSS / JS</button>
+    <button id="tutorButton">✦ &nbsp; Coding AI Tutor</button>
+    <button id="editLayoutButton">↕ &nbsp; Edit layout</button>
+    <button id="resetLayoutButton">⟲ &nbsp; Reset layout</button>
+    <button id="backButton">← &nbsp; Back / Close menu</button>
+    <button id="clearButton" class="danger">✕ &nbsp; Clear editor</button>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="workspace" id="workspace">
+ <section class="panel preview-panel" id="previewPanel">
+  <div class="panel-head"><span class="panel-title">LIVE PREVIEW</span><span class="status" id="runStatus">Live updates</span></div>
+  <div class="preview-wrap"><iframe id="preview" title="Live preview" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
+  <div class="foot"><span>Preview window</span><span>Top panel</span></div>
+ </section>
+ <div class="resize-bar" id="resizeBar" title="Drag to resize preview and editor"></div>
+ <section class="panel editor-panel" id="editorPanel">
+  <div class="panel-head"><span class="panel-title">CODE EDITOR</span>
+   <div class="tabs">
+    <button class="tab active" data-tab="html">HTML</button><button class="tab" data-tab="css">CSS</button><button class="tab" data-tab="js">JS</button>
+   </div>
+  </div>
+  <div class="editor-area">
+   <textarea id="htmlCode" class="active" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="HTML code"><!DOCTYPE html>
+<html>
+<head><title>My First Page</title></head>
+<body>
+  <h1>Hello World! 👋</h1>
+  <p>Edit the HTML, CSS or JS and see the live result.</p>
+  <button onclick="sayHello()">Click Me</button>
+</body>
+</html></textarea>
+   <textarea id="cssCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="CSS code">body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 40px 16px;
+  background: #f0f4ff;
+  color: #172554;
+}
+h1 { color: #4f46e5; }
+button {
+  background: #4f46e5; color: white; border: 0;
+  border-radius: 8px; padding: 12px 20px; cursor: pointer;
+}</textarea>
+   <textarea id="jsCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript code">function sayHello() {
+  alert("Hello from Web Code Studio!");
+}</textarea>
+  </div>
+  <div class="foot"><span id="activeFile">index.html</span><span>HTML • CSS • JavaScript</span></div>
+ </section>
+</main>
+<div class="layout-form" id="layoutForm">
+ <div class="form-card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Edit Layout</b><button class="action" id="closeLayout">✕</button></div>
+  <div><label for="previewRange">Preview height: <b id="previewValue">43%</b></label><input id="previewRange" type="range" min="20" max="80" value="43"></div>
+  <div><label for="editorRange">Editor height: <b id="editorValue">57%</b></label><input id="editorRange" type="range" min="20" max="80" value="57"></div>
+  <p class="small">দুটি মান মিলিয়ে ১০০% হবে। চাইলে Preview ও Editor-এর মাঝের দাগ Drag করেও পরিবর্তন করতে পারবে।</p>
+  <div class="tutor-actions"><button class="action primary" id="saveLayout">Save</button><button class="action" id="resetLayoutInForm">Reset</button><button class="action" id="backLayout">Back</button></div>
+ </div>
+</div>
+<div class="tutor" id="tutor">
+ <div class="tutor-card">
+  <div class="tutor-head"><div><b>✦ Coding Tutor</b><div class="small">শুরু থেকে ধাপে ধাপে HTML, CSS ও JavaScript শেখো</div></div><button class="action" id="closeTutor">✕</button></div>
+  <div class="tutor-body">
+   <label class="small" for="lessonSelect">একটি Lesson বেছে নাও</label>
+   <select class="lesson-select" id="lessonSelect">
+    <option value="html">Step 1 — HTML কী?</option><option value="tags">Step 2 — HTML Tags</option><option value="css">Step 3 — CSS দিয়ে Design</option><option value="js">Step 4 — JavaScript দিয়ে কাজ</option><option value="project">Step 5 — ছোট Project তৈরি</option>
+   </select>
+   <div class="lesson-box" id="lessonContent"></div>
+   <div class="tutor-actions"><button class="action" id="prevLesson">← Previous</button><button class="action primary" id="nextLesson">Next step →</button><button class="action" id="insertExample">Example editor-এ বসাও</button></div>
+   <div class="lesson-box">
+    <b>নিজের প্রশ্ন লিখো</b>
+    <p class="small">এই ভার্সনে প্রস্তুত করা Beginner lessons ও উদাহরণ আছে। নিজের প্রশ্নের AI উত্তর পেতে একটি নিরাপদ AI backend/API endpoint যুক্ত করতে হবে; GitHub-এর HTML ফাইলে API secret রাখা নিরাপদ নয়।</p>
+    <input class="question" id="tutorQuestion" placeholder="যেমন: button কীভাবে কাজ করে?">
+    <div class="tutor-actions" style="margin-top:8px"><button class="action primary" id="askTutor">Explain my question</button></div>
+    <div class="small" id="tutorAnswer" aria-live="polite"></div>
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+(()=>{
+ const fields={html:document.getElementById('htmlCode'),css:document.getElementById('cssCode'),js:document.getElementById('jsCode')};
+ const starter=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));
+ const preview=document.getElementById('preview'),menu=document.getElementById('menu'),previewPanel=document.getElementById('previewPanel'),editorPanel=document.getElementById('editorPanel');
+ const saveStatus=document.getElementById('saveStatus');let active='html',timer,dragging=false;
+ const defaultLayout=43;
+ function code(){return Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));}
+ function build(){const c=code();let h=c.html;const style='<style>'+c.css.replace(/<\/style/gi,'<\\/style')+'</style>';const script='<script>'+c.js.replace(/<\/script/gi,'<\\/script')+'<\/script>';h=/<\/head>/i.test(h)?h.replace(/<\/head>/i,style+'</head>'):style+h;h=/<\/body>/i.test(h)?h.replace(/<\/body>/i,script+'</body>'):h+script;return h;}
+ function run(){preview.srcdoc=build();document.getElementById('runStatus').textContent='Preview updated';}
+ function save(){try{localStorage.setItem('wcs-code',JSON.stringify(code()));saveStatus.textContent='Saved';}catch(e){saveStatus.textContent='Save unavailable';}}
+ function update(){clearTimeout(timer);timer=setTimeout(()=>{run();save();},220);}
+ function setLayout(p){p=Math.max(20,Math.min(80,Number(p)));previewPanel.style.flex='0 0 '+p+'%';previewPanel.style.height=p+'%';editorPanel.style.flex='1 1 auto';editorPanel.style.height=(100-p)+'%';document.getElementById('previewRange').value=p;document.getElementById('editorRange').value=100-p;document.getElementById('previewValue').textContent=p+'%';document.getElementById('editorValue').textContent=(100-p)+'%';}
+ function saveLayout(){let p=Number(document.getElementById('previewRange').value);try{localStorage.setItem('wcs-layout',p);}catch(e){}setLayout(p);}
+ function resetLayout(){setLayout(defaultLayout);try{localStorage.setItem('wcs-layout',defaultLayout);}catch(e){}}
+ function openMenu(){menu.classList.toggle('show');}
+ document.getElementById('menuButton').addEventListener('click',e=>{e.stopPropagation();openMenu();});
+ document.addEventListener('click',()=>menu.classList.remove('show'));menu.addEventListener('click',e=>e.stopPropagation());
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));Object.entries(fields).forEach(([k,v])=>v.classList.toggle('active',k===active));document.getElementById('activeFile').textContent=active==='html'?'index.html':active==='css'?'style.css':'script.js';}));
+ Object.values(fields).forEach(v=>v.addEventListener('input',update));
+ document.getElementById('runButton').onclick=()=>{run();save();menu.classList.remove('show');};
+ document.getElementById('clearButton').onclick=()=>{if(confirm('সব Editor খালি করবেন?')){Object.values(fields).forEach(v=>v.value='');run();save();}menu.classList.remove('show');};
+ document.getElementById('backButton').onclick=()=>menu.classList.remove('show');
+ document.getElementById('downloadButton').onclick=()=>{const c=code();[['index.html',c.html],['style.css',c.css],['script.js',c.js]].forEach(([name,data],i)=>{const blob=new Blob([data],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});menu.classList.remove('show');};
+ // Layout editor
+ const layoutForm=document.getElementById('layoutForm'),previewRange=document.getElementById('previewRange'),editorRange=document.getElementById('editorRange');
+ function syncRanges(which,val){let n=Math.max(20,Math.min(80,Number(val)));if(which==='preview')setLayout(n);else setLayout(100-n);}
+ document.getElementById('editLayoutButton').onclick=()=>{layoutForm.classList.add('open');menu.classList.remove('show');};
+ document.getElementById('closeLayout').onclick=()=>layoutForm.classList.remove('open');
+ document.getElementById('backLayout').onclick=()=>layoutForm.classList.remove('open');
+ previewRange.oninput=()=>syncRanges('preview',previewRange.value);editorRange.oninput=()=>syncRanges('editor',editorRange.value);
+ document.getElementById('saveLayout').onclick=()=>{saveLayout();layoutForm.classList.remove('open');};
+ document.getElementById('resetLayoutInForm').onclick=resetLayout;
+ document.getElementById('resetLayoutButton').onclick=()=>{resetLayout();menu.classList.remove('show');};
+ // Drag divider
+ const bar=document.getElementById('resizeBar'),workspace=document.getElementById('workspace');
+ bar.addEventListener('pointerdown',e=>{dragging=true;bar.setPointerCapture(e.pointerId);});
+ bar.addEventListener('pointermove',e=>{if(!dragging)return;const r=workspace.getBoundingClientRect();const p=(e.clientY-r.top)/r.height*100;setLayout(p);});
+ bar.addEventListener('pointerup',()=>{if(dragging){dragging=false;saveLayout();}});
+ bar.addEventListener('pointercancel',()=>{dragging=false;});
+ // Guided coding tutor content
+ const lessons={
+ html:{title:'HTML কী?',body:'HTML হলো ওয়েব পেজের কাঠামো। যেমন বাড়ির দেয়াল ও ঘরের কাঠামো। <code>&lt;h1&gt;</code> দিয়ে বড় শিরোনাম এবং <code>&lt;p&gt;</code> দিয়ে paragraph লেখা হয়।',example:'<!DOCTYPE html>\\n<html>\\n<body>\\n  <h1>আমার প্রথম ওয়েবসাইট</h1>\\n  <p>আমি HTML শিখছি।</p>\\n</body>\\n</html>'},
+ tags:{title:'HTML Tags',body:'Tag সাধারণত opening ও closing অংশ দিয়ে তৈরি হয়। যেমন <code>&lt;p&gt;লেখা&lt;/p&gt;</code>। <code>&lt;img&gt;</code> ছবি দেখায়, <code>&lt;a&gt;</code> link তৈরি করে এবং <code>&lt;button&gt;</code> button তৈরি করে।',example:'<h1>আমার নাম</h1>\\n<p>আমি ওয়েব ডেভেলপমেন্ট শিখছি।</p>\\n<a href="https://example.com">একটি লিংক</a>\\n<button>Click</button>'},
+ css:{title:'CSS দিয়ে Design',body:'CSS ওয়েব পেজের রং, মাপ, দূরত্ব ও layout নিয়ন্ত্রণ করে। Selector দিয়ে কোন element সাজাবে তা বেছে নাও। যেমন <code>h1 { color: blue; }</code>।',example:'body { background: #eef2ff; font-family: Arial; }\\nh1 { color: #4f46e5; text-align: center; }\\np { font-size: 18px; }'},
+ js:{title:'JavaScript দিয়ে কাজ',body:'JavaScript ওয়েব পেজে interaction যোগ করে। Button click হলে কী হবে, input থেকে কীভাবে তথ্য নেওয়া হবে—এসব JavaScript দিয়ে করা যায়।',example:'function showMessage() {\\n  alert("তুমি JavaScript শিখছ!");\\n}'},
+ project:{title:'ছোট Project তৈরি',body:'এবার একটি ছোট profile card তৈরি করো: HTML দিয়ে নাম ও বর্ণনা লেখো, CSS দিয়ে card সাজাও, JavaScript দিয়ে button click করলে greeting দেখাও। একসঙ্গে তিনটি language কাজ করবে।',example:'<div class="card">\\n  <h2>আমার Profile</h2>\\n  <p>আমি Web Developer হতে চাই।</p>\\n  <button onclick="hello()">Say Hello</button>\\n</div>\\n<script>function hello(){alert("Hello!")}<\\/script>'}
+ };
+ const lessonSelect=document.getElementById('lessonSelect');
+ function showLesson(){const l=lessons[lessonSelect.value];document.getElementById('lessonContent').innerHTML='<b>'+l.title+'</b><p>'+l.body+'</p><div class="small">ধাপ: '+(lessonSelect.selectedIndex+1)+' / 5</div>';}
+ lessonSelect.onchange=showLesson;
+ document.getElementById('prevLesson').onclick=()=>{lessonSelect.selectedIndex=Math.max(0,lessonSelect.selectedIndex-1);showLesson();};
+ document.getElementById('nextLesson').onclick=()=>{lessonSelect.selectedIndex=Math.min(4,lessonSelect.selectedIndex+1);showLesson();};
+ document.getElementById('insertExample').onclick=()=>{const key=lessonSelect.value;if(key==='css')active='css';else if(key==='js')active='js';else active='html';fields[active].value=lessons[key].example.replace(/\\n/g,'\n');document.querySelector('.tab[data-tab="'+active+'"]').click();update();};
+ document.getElementById('tutorButton').onclick=()=>{document.getElementById('tutor').classList.add('open');menu.classList.remove('show');showLesson();};
+ document.getElementById('closeTutor').onclick=()=>document.getElementById('tutor').classList.remove('open');
+ document.getElementById('askTutor').onclick=()=>{const q=document.getElementById('tutorQuestion').value.trim();const a=document.getElementById('tutorAnswer');if(!q){a.textContent='আগে একটি প্রশ্ন লিখো।';return;}a.textContent='তোমার প্রশ্ন: “'+q+'”। এটি বুঝতে প্রথমে সংশ্লিষ্ট HTML element বা CSS selector খুঁজে দেখো। তারপর ছোট একটি উদাহরণ লিখে Run করো। এই built-in tutor সীমিত প্রস্তুতকৃত ব্যাখ্যা দেয়; পূর্ণ AI উত্তর পেতে নিরাপদ backend/API সংযোগ প্রয়োজন।';};
+ // restore
+ try{const s=JSON.parse(localStorage.getItem('wcs-code')||'null');if(s)Object.keys(fields).forEach(k=>{if(typeof s[k]==='string')fields[k].value=s[k];});const p=localStorage.getItem('wcs-layout');setLayout(p===null?defaultLayout:Number(p));}catch(e){setLayout(defaultLayout);}
+ run();
+ if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
